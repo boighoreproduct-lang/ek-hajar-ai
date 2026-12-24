@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="এক হাজার AI — যে AI-তে কাজ করবেন, কার্ডে ট্যাপ করলেই খুলবে।" />
+    <link rel="icon" href="data:," />
+    <title>এক হাজার AI</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: #0a0a0a;
+        color: #f5f5f5;
+        font-family: "Noto Sans Bengali", "Hind Siliguri", "Baloo Da 2", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        min-height: 100vh;
+      }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      .wrap {
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 40px 28px 56px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.25;
+        font-weight: 800;
+        letter-spacing: .01em;
+      }
+      .subtitle {
+        margin: 8px 0 0;
+        color: #a3a3a3;
+        font-size: 15.5px;
+        line-height: 1.5;
+      }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        margin-top: 26px;
+      }
+      .search {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 54px;
+        padding: 0 18px;
+        background: #101010;
+        border: 1px solid #2b2b2b;
+        border-radius: 13px;
+        color: #f5f5f5;
+        font-size: 16px;
+        outline: none;
+      }
+      .search::placeholder { color: #8a8a8a; }
+      .search:focus { border-color: #2ee6a8; box-shadow: 0 0 0 3px rgba(46,230,168,.18); }
+      .add-btn {
+        flex: 0 0 auto;
+        height: 54px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 13px;
+        background: #2ee6a8;
+        color: #06281c;
+        font-size: 16px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .add-btn:hover { background: #4deebb; }
+      .add-btn:active { transform: translateY(1px); }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .chip {
+        min-height: 38px;
+        padding: 7px 16px;
+        border: 1px solid #2b2b2b;
+        border-radius: 999px;
+        background: #1b1b1b;
+        color: #d4d4d4;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .chip:hover { border-color: #3d3d3d; color: #fff; }
+      .chip.active {
+        background: #2ee6a8;
+        border-color: #2ee6a8;
+        color: #06281c;
+        font-weight: 800;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+      }
+      .card {
+        background: #161616;
+        border: 1px solid #1f1f1f;
+        border-radius: 17px;
+        padding: 20px 20px 10px;
+        cursor: pointer;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 150px;
+        transition: border-color .15s ease, background .15s ease;
+      }
+      .card:hover { background: #1a1a1a; border-color: #2c2c2c; }
+      .card:focus-visible { outline: 2px solid #2ee6a8; outline-offset: 2px; }
+      .card-main {
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+        min-height: 76px;
+      }
+      .icon {
+        flex: 0 0 auto;
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 23px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .card-text { min-width: 0; padding-top: 1px; }
+      .name-row {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 9px;
+      }
+      .name {
+        font-size: 18.5px;
+        font-weight: 800;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+      .pinned-badge {
+        color: #f97316;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .desc {
+        margin-top: 3px;
+        color: #b5b5b5;
+        font-size: 14.5px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      .domain {
+        display: inline-block;
+        margin-top: 5px;
+        padding: 2px 0;
+        color: #2ee6a8;
+        font-size: 14.5px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        text-decoration: none;
+      }
+      .domain:hover { text-decoration: underline; }
+      .domain .arrow { font-size: 13px; }
+      .actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2px 18px;
+        margin-top: 14px;
+        padding-top: 6px;
+        border-top: 1px solid #262626;
+      }
+      .action {
+        min-height: 42px;
+        padding: 8px 2px;
+        border: 0;
+        background: none;
+        color: #c9c9c9;
+        font-size: 14.5px;
+        font-weight: 600;
+      }
+      .action:hover { color: #fff; }
+      .action.pin-btn { color: #e5e5e5; }
+      .action.delete-btn { color: #ff4d4d; }
+      .action.delete-btn:hover { color: #ff7373; }
+      .empty {
+        grid-column: 1 / -1;
+        padding: 56px 20px;
+        text-align: center;
+        color: #a3a3a3;
+        font-size: 16px;
+        border: 1px dashed #2b2b2b;
+        border-radius: 17px;
+        background: #101010;
+      }
+      /* Modal */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.72);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 24px 16px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        overflow-y: auto;
+        z-index: 50;
+      }
+      .overlay.open { display: flex; }
+      .dialog {
+        width: 100%;
+        max-width: 460px;
+        margin: auto 0;
+        background: #171717;
+        border: 1px solid #2b2b2b;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0,0,0,.55);
+      }
+      .dialog h2 { margin: 0 0 18px; font-size: 21px; font-weight: 800; }
+      .dialog p { margin: 0; color: #c9c9c9; font-size: 15.5px; line-height: 1.6; }
+      .field { margin-bottom: 15px; }
+      .field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #d4d4d4;
+        font-size: 14.5px;
+        font-weight: 700;
+      }
+      .field input, .field select {
+        width: 100%;
+        min-height: 50px;
+        padding: 0 14px;
+        background: #101010;
+        border: 1px solid #2b2b2b;
+        border-radius: 11px;
+        color: #f5f5f5;
+        font-size: 16px;
+        outline: none;
+      }
+      .field input:focus, .field select:focus {
+        border-color: #2ee6a8;
+        box-shadow: 0 0 0 3px rgba(46,230,168,.18);
+      }
+      .dialog-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .btn {
+        flex: 1;
+        min-height: 50px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: 1px solid #2b2b2b;
+        background: #1f1f1f;
+        color: #e5e5e5;
+        font-size: 15.5px;
+        font-weight: 700;
+      }
+      .btn.primary { background: #2ee6a8; border-color: #2ee6a8; color: #06281c; font-weight: 800; }
+      .btn.danger { background: #e11d2e; border-color: #e11d2e; color: #fff; font-weight: 800; }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px);
+        background: #2ee6a8;
+        color: #06281c;
+        font-size: 15px;
+        font-weight: 800;
+        padding: 12px 22px;
+        border-radius: 999px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease, transform .2s ease;
+        z-index: 60;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(0,0,0,.45);
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      @media (max-width: 680px) {
+        .wrap { padding: 28px 16px 48px; }
+        h1 { font-size: 27px; }
+        .grid { grid-template-columns: 1fr; }
+        .add-btn { padding: 0 16px; }
+        .actions { gap: 2px 14px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card, .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>এক হাজার AI</h1>
+      <p class="subtitle" id="subtitle">যে AI-তে কাজ করবেন, কার্ডে ট্যাপ করলেই খুলবে।</p>
+
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="AI খুঁজুন..." aria-label="AI খুঁজুন" autocomplete="off" />
+        <button class="add-btn" id="addBtn" type="button">+ নতুন AI</button>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="ধরন অনুযায়ী ফিল্টার"></div>
+
+      <section class="grid" id="grid" aria-live="polite"></section>
+    </main>
+
+    <!-- Add / edit form -->
+    <div class="overlay" id="formOverlay">
+      <form class="dialog" id="aiForm" novalidate>
+        <h2 id="formTitle">নতুন AI যোগ করুন</h2>
+        <div class="field">
+          <label for="fName">নাম</label>
+          <input id="fName" type="text" placeholder="যেমন: ChatGPT" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fDesc">বর্ণনা</label>
+          <input id="fDesc" type="text" placeholder="এই AI দিয়ে কী কাজ হয়" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fLink">লিংক</label>
+          <input id="fLink" type="text" inputmode="url" placeholder="যেমন: chatgpt.com" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fType">ধরন</label>
+          <select id="fType">
+            <option value="চ্যাট">চ্যাট</option>
+            <option value="লেখা">লেখা</option>
+            <option value="ছবি">ছবি</option>
+            <option value="ভিডিও">ভিডিও</option>
+            <option value="ভয়েস ও গান">ভয়েস ও গান</option>
+            <option value="কোডিং">কোডিং</option>
+            <option value="গবেষণা ও পড়া">গবেষণা ও পড়া</option>
+            <option value="কাজ ও ব্যবসা">কাজ ও ব্যবসা</option>
+            <option value="খোঁজা">খোঁজা</option>
+            <option value="ফটো এডিট">ফটো এডিট</option>
+            <option value="লোগো ও ডিজাইন">লোগো ও ডিজাইন</option>
+            <option value="অনুবাদ">অনুবাদ</option>
+            <option value="মিটিং">মিটিং</option>
+            <option value="SEO ও মার্কেটিং">SEO ও মার্কেটিং</option>
+            <option value="3D ও অ্যানিমেশন">3D ও অ্যানিমেশন</option>
+            <option value="প্রেজেন্টেশন">প্রেজেন্টেশন</option>
+            <option value="অটোমেশন ও এজেন্ট">অটোমেশন ও এজেন্ট</option>
+            <option value="স্বাস্থ্য">স্বাস্থ্য</option>
+            <option value="ফাইন্যান্স">ফাইন্যান্স</option>
+            <option value="আইন">আইন</option>
+            <option value="HR ও চাকরি">HR ও চাকরি</option>
+            <option value="কাস্টমার সাপোর্ট">কাস্টমার সাপোর্ট</option>
+            <option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option>
+            <option value="শিক্ষা ও টিউটর">শিক্ষা ও টিউটর</option>
+            <option value="ডেটা ও অ্যানালিটিক্স">ডেটা ও অ্যানালিটিক্স</option>
+            <option value="ই-কমার্স">ই-কমার্স</option>
+            <option value="গেমিং ও বিনোদন">গেমিং ও বিনোদন</option>
+            <option value="ঘর ও ইন্টেরিয়র">ঘর ও ইন্টেরিয়র</option>
+          </select>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn" type="button" id="formCancel">বাতিল</button>
+          <button class="btn primary" type="submit" id="formSave">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Delete confirmation -->
+    <div class="overlay" id="deleteOverlay">
+      <div class="dialog" role="alertdialog" aria-labelledby="deleteTitle" aria-describedby="deleteText">
+        <h2 id="deleteTitle">মুছে ফেলবেন?</h2>
+        <p id="deleteText"></p>
+        <div class="dialog-actions">
+          <button class="btn" type="button" id="deleteCancel">বাতিল</button>
+          <button class="btn danger" type="button" id="deleteConfirm">মুছুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var STORAGE_KEY = "sob-ai-ek-jaygay-v3-1000";
+        var OLD_STORAGE_KEY = "sob-ai-ek-jaygay-v2";
+                var CATEGORIES = ["সব", "চ্যাট", "লেখা", "ছবি", "ভিডিও", "ভয়েস ও গান", "কোডিং", "গবেষণা ও পড়া", "কাজ ও ব্যবসা", "খোঁজা", "ফটো এডিট", "লোগো ও ডিজাইন", "অনুবাদ", "মিটিং", "SEO ও মার্কেটিং", "3D ও অ্যানিমেশন", "প্রেজেন্টেশন", "অটোমেশন ও এজেন্ট", "স্বাস্থ্য", "ফাইন্যান্স", "আইন", "HR ও চাকরি", "কাস্টমার সাপোর্ট", "সোশ্যাল মিডিয়া", "শিক্ষা ও টিউটর", "ডেটা ও অ্যানালিটিক্স", "ই-কমার্স", "গেমিং ও বিনোদন", "ঘর ও ইন্টেরিয়র"];
+        var PALETTE = ["#b85c1e", "#0f766e", "#1e6f8e", "#be123c", "#7e22ce", "#5b5bd6", "#1d6fa5", "#0e7490", "#a21caf", "#15803d"];
+
+        var RAW = [["ChatGPT","লেখা, আইডিয়া আর সাধারণ কাজ","https://chatgpt.com","চ্যাট",1],["Grok","X-এর খবরসহ লাইভ তথ্য","https://grok.com","চ্যাট",1],["Perplexity","সূত্রসহ খোঁজা ও গবেষণা","https://perplexity.ai","খোঁজা",1],["Claude","স্কিল কাস্টমাইজ, লম্বা লেখা আর বিশ্লেষণ","https://claude.ai","চ্যাট",0],["Google Flow","AI দিয়ে ভিডিও তৈরি","https://flow.google.com","ভিডিও",0],["Gemini","Google-এর AI সহকারী","https://gemini.google.com","চ্যাট",0],["Google Notebook","নোট আর ডকুমেন্ট থেকে শেখা","https://notebook.google.com","গবেষণা ও পড়া",0],["NoteGPT","নোট, সারাংশ আর লেখার কাজ","https://notegpt.io","লেখা",0],["Elicit","গবেষণা পেপার খোঁজা ও বিশ্লেষণ","https://elicit.com","গবেষণা ও পড়া",0],["Consensus","গবেষণা থেকে সরাসরি উত্তর","https://consensus.app","গবেষণা ও পড়া",0],["Quizlet","ফ্ল্যাশকার্ড দিয়ে পড়া ও প্র্যাকটিস","https://quizlet.com","গবেষণা ও পড়া",0],["Anki","ফ্ল্যাশকার্ডে মুখস্থ রাখা","https://ankiweb.net","গবেষণা ও পড়া",0],["Notion","নোট, কাজ আর সবকিছু গুছিয়ে রাখা","https://www.notion.so","কাজ ও ব্যবসা",0],["Microsoft Copilot","AI চ্যাটবট ও সহকারী","https://copilot.microsoft.com","চ্যাট",0],["DeepSeek","AI চ্যাটবট ও সহকারী","https://chat.deepseek.com","চ্যাট",0],["Meta AI","AI চ্যাটবট ও সহকারী","https://meta.ai","চ্যাট",0],["Mistral Le Chat","AI চ্যাটবট ও সহকারী","https://chat.mistral.ai","চ্যাট",0],["Poe","AI চ্যাটবট ও সহকারী","https://poe.com","চ্যাট",0],["Character AI","AI চ্যাটবট ও সহকারী","https://character.ai","চ্যাট",0],["Pi AI","AI চ্যাটবট ও সহকারী","https://pi.ai","চ্যাট",0],["Qwen","AI চ্যাটবট ও সহকারী","https://chat.qwen.ai","চ্যাট",0],["You.com","AI চ্যাটবট ও সহকারী","https://you.com","চ্যাট",0],["Phind","AI চ্যাটবট ও সহকারী","https://phind.com","চ্যাট",0],["HuggingChat","AI চ্যাটবট ও সহকারী","https://huggingface.co/chat","চ্যাট",0],["Kimi","AI চ্যাটবট ও সহকারী","https://kimi.com","চ্যাট",0],["Z.ai","AI চ্যাটবট ও সহকারী","https://chat.z.ai","চ্যাট",0],["Duck.ai","AI চ্যাটবট ও সহকারী","https://duck.ai","চ্যাট",0],["AI21","AI চ্যাটবট ও সহকারী","https://ai21.com","চ্যাট",0],["Hugging Face","AI চ্যাটবট ও সহকারী","https://huggingface.co","চ্যাট",0],["OpenRouter","AI চ্যাটবট ও সহকারী","https://openrouter.ai","চ্যাট",0],["Together AI","AI চ্যাটবট ও সহকারী","https://together.ai","চ্যাট",0],["Cohere","AI চ্যাটবট ও সহকারী","https://cohere.com","চ্যাট",0],["Aleph Alpha","AI চ্যাটবট ও সহকারী","https://aleph-alpha.com","চ্যাট",0],["Grammarly","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://grammarly.com","লেখা",0],["QuillBot","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://quillbot.com","লেখা",0],["Jasper","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://jasper.ai","লেখা",0],["Copy.ai","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://copy.ai","লেখা",0],["Writesonic","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://writesonic.com","লেখা",0],["Rytr","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://rytr.me","লেখা",0],["Wordtune","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://wordtune.com","লেখা",0],["Sudowrite","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://sudowrite.com","লেখা",0],["HyperWrite","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://hyperwriteai.com","লেখা",0],["Anyword","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://anyword.com","লেখা",0],["Jenni AI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://jenni.ai","লেখা",0],["TextCortex","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://textcortex.com","লেখা",0],["Simplified","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://simplified.com","লেখা",0],["Hypotenuse AI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://hypotenuse.ai","লেখা",0],["Peppertype","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://peppertype.ai","লেখা",0],["Writer","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://writer.com","লেখা",0],["LongShot AI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://longshot.ai","লেখা",0],["Texta AI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://texta.ai","লেখা",0],["ContentBot","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://contentbot.ai","লেখা",0],["ParagraphAI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://paragraphai.com","লেখা",0],["AI Writer","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://ai-writer.com","লেখা",0],["Article Forge","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://articleforge.com","লেখা",0],["Frase","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://frase.io","লেখা",0],["Scalenut","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://scalenut.com","লেখা",0],["Midjourney","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://midjourney.com","ছবি",0],["DALL·E","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://openai.com","ছবি",0],["Adobe Firefly","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://firefly.adobe.com","ছবি",0],["Leonardo AI","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://leonardo.ai","ছবি",0],["Ideogram","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://ideogram.ai","ছবি",0],["Recraft","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://recraft.ai","ছবি",0],["Playground","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://playground.com","ছবি",0],["Krea AI","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://krea.ai","ছবি",0],["NightCafe","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://nightcafe.studio","ছবি",0],["DreamStudio","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://dreamstudio.ai","ছবি",0],["Artbreeder","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://artbreeder.com","ছবি",0],["Pixlr","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://pixlr.com","ছবি",0],["Picsart","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://picsart.com","ছবি",0],["Clipdrop","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://clipdrop.co","ছবি",0],["Microsoft Designer","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://designer.microsoft.com","ছবি",0],["Fotor","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://fotor.com","ছবি",0],["Canva","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://canva.com","ছবি",0],["PhotoRoom","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://photoroom.com","ছবি",0],["Mage","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://mage.space","ছবি",0],["Dezgo","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://dezgo.com","ছবি",0],["OpenArt","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://openart.ai","ছবি",0],["Tensor.Art","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://tensor.art","ছবি",0],["SeaArt AI","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://seaart.ai","ছবি",0],["Civitai","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://civitai.com","ছবি",0],["Getimg.ai","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://getimg.ai","ছবি",0],["ImagineArt","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://imagine.art","ছবি",0],["Dream by WOMBO","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://wombo.art","ছবি",0],["StarryAI","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://starryai.com","ছবি",0],["BlueWillow","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://bluewillow.ai","ছবি",0],["Neural.love","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://neural.love","ছবি",0],["ArtSmart AI","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://artsmart.ai","ছবি",0],["Draw Things","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://drawthings.ai","ছবি",0],["InvokeAI","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://invoke.ai","ছবি",0],["ComfyUI","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://comfy.org","ছবি",0],["Automatic1111","AI দিয়ে ছবি তৈরি ও ডিজাইন","https://github.com","ছবি",0],["Runway","AI দিয়ে ভিডিও তৈরি ও এডিট","https://runwayml.com","ভিডিও",0],["Pika","AI দিয়ে ভিডিও তৈরি ও এডিট","https://pika.art","ভিডিও",0],["Kling AI","AI দিয়ে ভিডিও তৈরি ও এডিট","https://klingai.com","ভিডিও",0],["Luma AI","AI দিয়ে ভিডিও তৈরি ও এডিট","https://lumalabs.ai","ভিডিও",0],["Sora","AI দিয়ে ভিডিও তৈরি ও এডিট","https://sora.com","ভিডিও",0],["Google Veo","AI দিয়ে ভিডিও তৈরি ও এডিট","https://deepmind.google","ভিডিও",0],["HeyGen","AI দিয়ে ভিডিও তৈরি ও এডিট","https://heygen.com","ভিডিও",0],["Synthesia","AI দিয়ে ভিডিও তৈরি ও এডিট","https://synthesia.io","ভিডিও",0],["D-ID","AI দিয়ে ভিডিও তৈরি ও এডিট","https://d-id.com","ভিডিও",0],["InVideo","AI দিয়ে ভিডিও তৈরি ও এডিট","https://invideo.io","ভিডিও",0],["CapCut","AI দিয়ে ভিডিও তৈরি ও এডিট","https://capcut.com","ভিডিও",0],["Descript","AI দিয়ে ভিডিও তৈরি ও এডিট","https://descript.com","ভিডিও",0],["OpusClip","AI দিয়ে ভিডিও তৈরি ও এডিট","https://opus.pro","ভিডিও",0],["VEED","AI দিয়ে ভিডিও তৈরি ও এডিট","https://veed.io","ভিডিও",0],["Fliki","AI দিয়ে ভিডিও তৈরি ও এডিট","https://fliki.ai","ভিডিও",0],["Vidu","AI দিয়ে ভিডিও তৈরি ও এডিট","https://vidu.com","ভিডিও",0],["PixVerse","AI দিয়ে ভিডিও তৈরি ও এডিট","https://pixverse.ai","ভিডিও",0],["Hailuo AI","AI দিয়ে ভিডিও তৈরি ও এডিট","https://hailuoai.video","ভিডিও",0],["DomoAI","AI দিয়ে ভিডিও তৈরি ও এডিট","https://domoai.app","ভিডিও",0],["VideoGen","AI দিয়ে ভিডিও তৈরি ও এডিট","https://videogen.io","ভিডিও",0],["Kaiber","AI দিয়ে ভিডিও তৈরি ও এডিট","https://kaiber.ai","ভিডিও",0],["Genmo","AI দিয়ে ভিডিও তৈরি ও এডিট","https://genmo.ai","ভিডিও",0],["Haiper","AI দিয়ে ভিডিও তৈরি ও এডিট","https://haiper.ai","ভিডিও",0],["Pollo AI","AI দিয়ে ভিডিও তৈরি ও এডিট","https://pollo.ai","ভিডিও",0],["LTX Studio","AI দিয়ে ভিডিও তৈরি ও এডিট","https://ltx.studio","ভিডিও",0],["Steve AI","AI দিয়ে ভিডিও তৈরি ও এডিট","https://steve.ai","ভিডিও",0],["Animaker","AI দিয়ে ভিডিও তৈরি ও এডিট","https://animaker.com","ভিডিও",0],["Renderforest","AI দিয়ে ভিডিও তৈরি ও এডিট","https://renderforest.com","ভিডিও",0],["Elai.io","AI দিয়ে ভিডিও তৈরি ও এডিট","https://elai.io","ভিডিও",0],["ElevenLabs","AI ভয়েস, গান ও অডিও","https://elevenlabs.io","ভয়েস ও গান",0],["Suno","AI ভয়েস, গান ও অডিও","https://suno.com","ভয়েস ও গান",0],["Udio","AI ভয়েস, গান ও অডিও","https://udio.com","ভয়েস ও গান",0],["Adobe Podcast","AI ভয়েস, গান ও অডিও","https://podcast.adobe.com","ভয়েস ও গান",0],["Murf AI","AI ভয়েস, গান ও অডিও","https://murf.ai","ভয়েস ও গান",0],["PlayHT","AI ভয়েস, গান ও অডিও","https://play.ht","ভয়েস ও গান",0],["Speechify","AI ভয়েস, গান ও অডিও","https://speechify.com","ভয়েস ও গান",0],["AIVA","AI ভয়েস, গান ও অডিও","https://aiva.ai","ভয়েস ও গান",0],["Soundraw","AI ভয়েস, গান ও অডিও","https://soundraw.io","ভয়েস ও গান",0],["Krisp","AI ভয়েস, গান ও অডিও","https://krisp.ai","ভয়েস ও গান",0],["Otter AI","AI ভয়েস, গান ও অডিও","https://otter.ai","ভয়েস ও গান",0],["Fireflies AI","AI ভয়েস, গান ও অডিও","https://fireflies.ai","ভয়েস ও গান",0],["LALAL.AI","AI ভয়েস, গান ও অডিও","https://lalal.ai","ভয়েস ও গান",0],["Moises","AI ভয়েস, গান ও অডিও","https://moises.ai","ভয়েস ও গান",0],["Voice.ai","AI ভয়েস, গান ও অডিও","https://voice.ai","ভয়েস ও গান",0],["Resemble AI","AI ভয়েস, গান ও অডিও","https://resemble.ai","ভয়েস ও গান",0],["WellSaid Labs","AI ভয়েস, গান ও অডিও","https://wellsaidlabs.com","ভয়েস ও গান",0],["LOVO AI","AI ভয়েস, গান ও অডিও","https://lovo.ai","ভয়েস ও গান",0],["Listnr","AI ভয়েস, গান ও অডিও","https://listnr.ai","ভয়েস ও গান",0],["Podcastle","AI ভয়েস, গান ও অডিও","https://podcastle.ai","ভয়েস ও গান",0],["Cleanvoice","AI ভয়েস, গান ও অডিও","https://cleanvoice.ai","ভয়েস ও গান",0],["Audo Studio","AI ভয়েস, গান ও অডিও","https://audo.ai","ভয়েস ও গান",0],["KrispCall","AI ভয়েস, গান ও অডিও","https://krispcall.com","ভয়েস ও গান",0],["Riffusion","AI ভয়েস, গান ও অডিও","https://riffusion.com","ভয়েস ও গান",0],["Beatoven","AI ভয়েস, গান ও অডিও","https://beatoven.ai","ভয়েস ও গান",0],["Cursor","AI কোডিং ও ওয়েবসাইট তৈরি","https://cursor.com","কোডিং",0],["Replit","AI কোডিং ও ওয়েবসাইট তৈরি","https://replit.com","কোডিং",0],["Windsurf","AI কোডিং ও ওয়েবসাইট তৈরি","https://windsurf.com","কোডিং",0],["Tabnine","AI কোডিং ও ওয়েবসাইট তৈরি","https://tabnine.com","কোডিং",0],["Amazon Q Developer","AI কোডিং ও ওয়েবসাইট তৈরি","https://aws.amazon.com","কোডিং",0],["Sourcegraph Cody","AI কোডিং ও ওয়েবসাইট তৈরি","https://sourcegraph.com","কোডিং",0],["v0","AI কোডিং ও ওয়েবসাইট তৈরি","https://v0.app","কোডিং",0],["Bolt.new","AI কোডিং ও ওয়েবসাইট তৈরি","https://bolt.new","কোডিং",0],["Lovable","AI কোডিং ও ওয়েবসাইট তৈরি","https://lovable.dev","কোডিং",0],["Devin","AI কোডিং ও ওয়েবসাইট তৈরি","https://devin.ai","কোডিং",0],["Blackbox AI","AI কোডিং ও ওয়েবসাইট তৈরি","https://blackbox.ai","কোডিং",0],["Aider","AI কোডিং ও ওয়েবসাইট তৈরি","https://aider.chat","কোডিং",0],["Continue","AI কোডিং ও ওয়েবসাইট তৈরি","https://continue.dev","কোডিং",0],["Codeium","AI কোডিং ও ওয়েবসাইট তৈরি","https://codeium.com","কোডিং",0],["CodeRabbit","AI কোডিং ও ওয়েবসাইট তৈরি","https://coderabbit.ai","কোডিং",0],["Mutable AI","AI কোডিং ও ওয়েবসাইট তৈরি","https://mutable.ai","কোডিং",0],["AskCodi","AI কোডিং ও ওয়েবসাইট তৈরি","https://askcodi.com","কোডিং",0],["CodeGeeX","AI কোডিং ও ওয়েবসাইট তৈরি","https://codegeex.cn","কোডিং",0],["Firebase Studio","AI কোডিং ও ওয়েবসাইট তৈরি","https://firebase.studio","কোডিং",0],["Base44","AI কোডিং ও ওয়েবসাইট তৈরি","https://base44.com","কোডিং",0],["Create.xyz","AI কোডিং ও ওয়েবসাইট তৈরি","https://create.xyz","কোডিং",0],["Webflow AI","AI কোডিং ও ওয়েবসাইট তৈরি","https://webflow.com","কোডিং",0],["Framer AI","AI কোডিং ও ওয়েবসাইট তৈরি","https://framer.com","কোডিং",0],["Wix AI","AI কোডিং ও ওয়েবসাইট তৈরি","https://wix.com","কোডিং",0],["Durable","AI কোডিং ও ওয়েবসাইট তৈরি","https://durable.co","কোডিং",0],["10Web","AI কোডিং ও ওয়েবসাইট তৈরি","https://10web.io","কোডিং",0],["Hostinger AI","AI কোডিং ও ওয়েবসাইট তৈরি","https://hostinger.com","কোডিং",0],["NotebookLM","AI গবেষণা ও পড়াশোনা","https://notebooklm.google.com","গবেষণা ও পড়া",0],["Scite","AI গবেষণা ও পড়াশোনা","https://scite.ai","গবেষণা ও পড়া",0],["Scholarcy","AI গবেষণা ও পড়াশোনা","https://scholarcy.com","গবেষণা ও পড়া",0],["ChatPDF","AI গবেষণা ও পড়াশোনা","https://chatpdf.com","গবেষণা ও পড়া",0],["Humata","AI গবেষণা ও পড়াশোনা","https://humata.ai","গবেষণা ও পড়া",0],["StudyFetch","AI গবেষণা ও পড়াশোনা","https://studyfetch.com","গবেষণা ও পড়া",0],["Wolfram Alpha","AI গবেষণা ও পড়াশোনা","https://wolframalpha.com","গবেষণা ও পড়া",0],["SciSpace","AI গবেষণা ও পড়াশোনা","https://scispace.com","গবেষণা ও পড়া",0],["ResearchRabbit","AI গবেষণা ও পড়াশোনা","https://researchrabbit.ai","গবেষণা ও পড়া",0],["Semantic Scholar","AI গবেষণা ও পড়াশোনা","https://semanticscholar.org","গবেষণা ও পড়া",0],["Connected Papers","AI গবেষণা ও পড়াশোনা","https://connectedpapers.com","গবেষণা ও পড়া",0],["Litmaps","AI গবেষণা ও পড়াশোনা","https://litmaps.com","গবেষণা ও পড়া",0],["Explainpaper","AI গবেষণা ও পড়াশোনা","https://explainpaper.com","গবেষণা ও পড়া",0],["Typeset","AI গবেষণা ও পড়াশোনা","https://typeset.io","গবেষণা ও পড়া",0],["Paperpal","AI গবেষণা ও পড়াশোনা","https://paperpal.com","গবেষণা ও পড়া",0],["Mindgrasp","AI গবেষণা ও পড়াশোনা","https://mindgrasp.ai","গবেষণা ও পড়া",0],["Gamma","AI প্রোডাক্টিভিটি ও ব্যবসা","https://gamma.app","কাজ ও ব্যবসা",0],["Beautiful.ai","AI প্রোডাক্টিভিটি ও ব্যবসা","https://beautiful.ai","কাজ ও ব্যবসা",0],["Napkin AI","AI প্রোডাক্টিভিটি ও ব্যবসা","https://napkin.ai","কাজ ও ব্যবসা",0],["SlidesAI","AI প্রোডাক্টিভিটি ও ব্যবসা","https://slidesai.io","কাজ ও ব্যবসা",0],["Julius AI","AI প্রোডাক্টিভিটি ও ব্যবসা","https://julius.ai","কাজ ও ব্যবসা",0],["Rows","AI প্রোডাক্টিভিটি ও ব্যবসা","https://rows.com","কাজ ও ব্যবসা",0],["Zapier","AI প্রোডাক্টিভিটি ও ব্যবসা","https://zapier.com","কাজ ও ব্যবসা",0],["Make","AI প্রোডাক্টিভিটি ও ব্যবসা","https://make.com","কাজ ও ব্যবসা",0],["Airtable","AI প্রোডাক্টিভিটি ও ব্যবসা","https://airtable.com","কাজ ও ব্যবসা",0],["ClickUp","AI প্রোডাক্টিভিটি ও ব্যবসা","https://clickup.com","কাজ ও ব্যবসা",0],["Asana","AI প্রোডাক্টিভিটি ও ব্যবসা","https://asana.com","কাজ ও ব্যবসা",0],["Taskade","AI প্রোডাক্টিভিটি ও ব্যবসা","https://taskade.com","কাজ ও ব্যবসা",0],["Motion","AI প্রোডাক্টিভিটি ও ব্যবসা","https://usemotion.com","কাজ ও ব্যবসা",0],["Reclaim AI","AI প্রোডাক্টিভিটি ও ব্যবসা","https://reclaim.ai","কাজ ও ব্যবসা",0],["Mem","AI প্রোডাক্টিভিটি ও ব্যবসা","https://mem.ai","কাজ ও ব্যবসা",0],["Coda AI","AI প্রোডাক্টিভিটি ও ব্যবসা","https://coda.io","কাজ ও ব্যবসা",0],["Monday AI","AI প্রোডাক্টিভিটি ও ব্যবসা","https://monday.com","কাজ ও ব্যবসা",0],["Slack AI","AI প্রোডাক্টিভিটি ও ব্যবসা","https://slack.com","কাজ ও ব্যবসা",0],["Trello","AI প্রোডাক্টিভিটি ও ব্যবসা","https://trello.com","কাজ ও ব্যবসা",0],["Linear","AI প্রোডাক্টিভিটি ও ব্যবসা","https://linear.app","কাজ ও ব্যবসা",0],["Andi Search","AI সার্চ ও খোঁজা","https://andisearch.com","খোঁজা",0],["Komo","AI সার্চ ও খোঁজা","https://komo.ai","খোঁজা",0],["Exa","AI সার্চ ও খোঁজা","https://exa.ai","খোঁজা",0],["Tavily","AI সার্চ ও খোঁজা","https://tavily.com","খোঁজা",0],["Brave Search","AI সার্চ ও খোঁজা","https://search.brave.com","খোঁজা",0],["OpenAlex","AI সার্চ ও খোঁজা","https://openalex.org","খোঁজা",0],["Marginalia Search","AI সার্চ ও খোঁজা","https://search.marginalia.nu","খোঁজা",0],["Kagi","AI সার্চ ও খোঁজা","https://kagi.com","খোঁজা",0],["Mojeek","AI সার্চ ও খোঁজা","https://mojeek.com","খোঁজা",0],["Remini","AI ফটো এডিট ও উন্নত করা","https://remini.ai","ফটো এডিট",0],["Topaz Photo AI","AI ফটো এডিট ও উন্নত করা","https://topazlabs.com","ফটো এডিট",0],["Let's Enhance","AI ফটো এডিট ও উন্নত করা","https://letsenhance.io","ফটো এডিট",0],["Magnific AI","AI ফটো এডিট ও উন্নত করা","https://magnific.ai","ফটো এডিট",0],["VanceAI","AI ফটো এডিট ও উন্নত করা","https://vanceai.com","ফটো এডিট",0],["Cleanup Pictures","AI ফটো এডিট ও উন্নত করা","https://cleanup.pictures","ফটো এডিট",0],["Luminar Neo","AI ফটো এডিট ও উন্নত করা","https://skylum.com","ফটো এডিট",0],["Evoto","AI ফটো এডিট ও উন্নত করা","https://evoto.ai","ফটো এডিট",0],["Aftershoot","AI ফটো এডিট ও উন্নত করা","https://aftershoot.com","ফটো এডিট",0],["Imagen AI","AI ফটো এডিট ও উন্নত করা","https://imagen-ai.com","ফটো এডিট",0],["Pixelcut","AI ফটো এডিট ও উন্নত করা","https://pixelcut.ai","ফটো এডিট",0],["Upscale.media","AI ফটো এডিট ও উন্নত করা","https://upscale.media","ফটো এডিট",0],["Waifu2x","AI ফটো এডিট ও উন্নত করা","https://waifu2x.udp.jp","ফটো এডিট",0],["Bigjpg","AI ফটো এডিট ও উন্নত করা","https://bigjpg.com","ফটো এডিট",0],["Looka","AI লোগো ও ব্র্যান্ডিং","https://looka.com","লোগো ও ডিজাইন",0],["Brandmark","AI লোগো ও ব্র্যান্ডিং","https://brandmark.io","লোগো ও ডিজাইন",0],["Designs.ai","AI লোগো ও ব্র্যান্ডিং","https://designs.ai","লোগো ও ডিজাইন",0],["LogoAI","AI লোগো ও ব্র্যান্ডিং","https://logoai.com","লোগো ও ডিজাইন",0],["Kittl","AI লোগো ও ব্র্যান্ডিং","https://kittl.com","লোগো ও ডিজাইন",0],["Khroma","AI লোগো ও ব্র্যান্ডিং","https://khroma.co","লোগো ও ডিজাইন",0],["Uizard","AI লোগো ও ব্র্যান্ডিং","https://uizard.io","লোগো ও ডিজাইন",0],["Visily","AI লোগো ও ব্র্যান্ডিং","https://visily.ai","লোগো ও ডিজাইন",0],["Spline","AI লোগো ও ব্র্যান্ডিং","https://spline.design","লোগো ও ডিজাইন",0],["BrandCrowd","AI লোগো ও ব্র্যান্ডিং","https://brandcrowd.com","লোগো ও ডিজাইন",0],["DeepL","AI অনুবাদ ও ভাষা","https://deepl.com","অনুবাদ",0],["Google Translate","AI অনুবাদ ও ভাষা","https://translate.google.com","অনুবাদ",0],["Reverso","AI অনুবাদ ও ভাষা","https://reverso.net","অনুবাদ",0],["LanguageTool","AI অনুবাদ ও ভাষা","https://languagetool.org","অনুবাদ",0],["Papago","AI অনুবাদ ও ভাষা","https://papago.naver.com","অনুবাদ",0],["Lingvanex","AI অনুবাদ ও ভাষা","https://lingvanex.com","অনুবাদ",0],["Wordvice AI","AI অনুবাদ ও ভাষা","https://wordvice.ai","অনুবাদ",0],["ModernMT","AI অনুবাদ ও ভাষা","https://modernmt.com","অনুবাদ",0],["Mate Translate","AI অনুবাদ ও ভাষা","https://matetranslate.com","অনুবাদ",0],["TranslatePress","AI অনুবাদ ও ভাষা","https://translatepress.com","অনুবাদ",0],["dv","AI মিটিং ও ট্রান্সক্রিপশন","https://tldv.io","মিটিং",0],["Fathom","AI মিটিং ও ট্রান্সক্রিপশন","https://fathom.video","মিটিং",0],["Read AI","AI মিটিং ও ট্রান্সক্রিপশন","https://read.ai","মিটিং",0],["Sembly","AI মিটিং ও ট্রান্সক্রিপশন","https://sembly.ai","মিটিং",0],["Avoma","AI মিটিং ও ট্রান্সক্রিপশন","https://avoma.com","মিটিং",0],["Grain","AI মিটিং ও ট্রান্সক্রিপশন","https://grain.com","মিটিং",0],["Tactiq","AI মিটিং ও ট্রান্সক্রিপশন","https://tactiq.io","মিটিং",0],["Supernormal","AI মিটিং ও ট্রান্সক্রিপশন","https://supernormal.com","মিটিং",0],["MeetGeek","AI মিটিং ও ট্রান্সক্রিপশন","https://meetgeek.ai","মিটিং",0],["Jamie","AI মিটিং ও ট্রান্সক্রিপশন","https://meetjamie.ai","মিটিং",0],["Surfer SEO","AI SEO ও মার্কেটিং","https://surferseo.com","SEO ও মার্কেটিং",0],["Semrush","AI SEO ও মার্কেটিং","https://semrush.com","SEO ও মার্কেটিং",0],["Ahrefs","AI SEO ও মার্কেটিং","https://ahrefs.com","SEO ও মার্কেটিং",0],["MarketMuse","AI SEO ও মার্কেটিং","https://marketmuse.com","SEO ও মার্কেটিং",0],["NeuronWriter","AI SEO ও মার্কেটিং","https://neuronwriter.com","SEO ও মার্কেটিং",0],["Clearscope","AI SEO ও মার্কেটিং","https://clearscope.io","SEO ও মার্কেটিং",0],["Ocoya","AI SEO ও মার্কেটিং","https://ocoya.com","SEO ও মার্কেটিং",0],["Predis AI","AI SEO ও মার্কেটিং","https://predis.ai","SEO ও মার্কেটিং",0],["AdCreative AI","AI SEO ও মার্কেটিং","https://adcreative.ai","SEO ও মার্কেটিং",0],["Pencil","AI SEO ও মার্কেটিং","https://trypencil.com","SEO ও মার্কেটিং",0],["Brand24","AI SEO ও মার্কেটিং","https://brand24.com","SEO ও মার্কেটিং",0],["Brandwatch","AI SEO ও মার্কেটিং","https://brandwatch.com","SEO ও মার্কেটিং",0],["SocialBee","AI SEO ও মার্কেটিং","https://socialbee.com","SEO ও মার্কেটিং",0],["Meshy","AI 3D ও অ্যানিমেশন","https://meshy.ai","3D ও অ্যানিমেশন",0],["Tripo AI","AI 3D ও অ্যানিমেশন","https://tripo3d.ai","3D ও অ্যানিমেশন",0],["Rodin","AI 3D ও অ্যানিমেশন","https://hyper3d.ai","3D ও অ্যানিমেশন",0],["Masterpiece X","AI 3D ও অ্যানিমেশন","https://masterpiecex.com","3D ও অ্যানিমেশন",0],["Kaedim","AI 3D ও অ্যানিমেশন","https://kaedim3d.com","3D ও অ্যানিমেশন",0],["Wonder Studio","AI 3D ও অ্যানিমেশন","https://wonderdynamics.com","3D ও অ্যানিমেশন",0],["Move AI","AI 3D ও অ্যানিমেশন","https://move.ai","3D ও অ্যানিমেশন",0],["DeepMotion","AI 3D ও অ্যানিমেশন","https://deepmotion.com","3D ও অ্যানিমেশন",0],["Plask","AI 3D ও অ্যানিমেশন","https://plask.ai","3D ও অ্যানিমেশন",0],["Rokoko","AI 3D ও অ্যানিমেশন","https://rokoko.com","3D ও অ্যানিমেশন",0],["Cascadeur","AI 3D ও অ্যানিমেশন","https://cascadeur.com","3D ও অ্যানিমেশন",0],["Mixamo","AI 3D ও অ্যানিমেশন","https://mixamo.com","3D ও অ্যানিমেশন",0],["Blockade Labs","AI 3D ও অ্যানিমেশন","https://blockadelabs.com","3D ও অ্যানিমেশন",0],["Tome","AI প্রেজেন্টেশন ও স্লাইড","https://tome.app","প্রেজেন্টেশন",0],["Pitch","AI প্রেজেন্টেশন ও স্লাইড","https://pitch.com","প্রেজেন্টেশন",0],["Presentations AI","AI প্রেজেন্টেশন ও স্লাইড","https://presentations.ai","প্রেজেন্টেশন",0],["Decktopus","AI প্রেজেন্টেশন ও স্লাইড","https://decktopus.com","প্রেজেন্টেশন",0],["Prezi","AI প্রেজেন্টেশন ও স্লাইড","https://prezi.com","প্রেজেন্টেশন",0],["MagicSlides","AI প্রেজেন্টেশন ও স্লাইড","https://magicslides.app","প্রেজেন্টেশন",0],["Plus AI","AI প্রেজেন্টেশন ও স্লাইড","https://plusai.com","প্রেজেন্টেশন",0],["Slidesgo","AI প্রেজেন্টেশন ও স্লাইড","https://slidesgo.com","প্রেজেন্টেশন",0],["Sendsteps","AI প্রেজেন্টেশন ও স্লাইড","https://sendsteps.com","প্রেজেন্টেশন",0],["Storydoc","AI প্রেজেন্টেশন ও স্লাইড","https://storydoc.com","প্রেজেন্টেশন",0],["Abacus.AI","AI অটোমেশন ও এজেন্ট","https://abacus.ai","অটোমেশন ও এজেন্ট",0],["Abridge","AI অটোমেশন ও এজেন্ট","https://abridge.com","অটোমেশন ও এজেন্ট",0],["Adept AI","AI অটোমেশন ও এজেন্ট","https://adept.ai","অটোমেশন ও এজেন্ট",0],["Algolia","AI অটোমেশন ও এজেন্ট","https://algolia.com","অটোমেশন ও এজেন্ট",0],["Alteryx","AI অটোমেশন ও এজেন্ট","https://alteryx.com","অটোমেশন ও এজেন্ট",0],["Amelia AI","AI অটোমেশন ও এজেন্ট","https://amelia.ai","অটোমেশন ও এজেন্ট",0],["Anthropic","AI অটোমেশন ও এজেন্ট","https://anthropic.com","অটোমেশন ও এজেন্ট",0],["Appen","AI অটোমেশন ও এজেন্ট","https://appen.com","অটোমেশন ও এজেন্ট",0],["Arize AI","AI অটোমেশন ও এজেন্ট","https://arize.com","অটোমেশন ও এজেন্ট",0],["Arthur AI","AI অটোমেশন ও এজেন্ট","https://arthur.ai","অটোমেশন ও এজেন্ট",0],["AssemblyAI","AI অটোমেশন ও এজেন্ট","https://assemblyai.com","অটোমেশন ও এজেন্ট",0],["Atlan","AI অটোমেশন ও এজেন্ট","https://atlan.com","অটোমেশন ও এজেন্ট",0],["Ava AI","AI অটোমেশন ও এজেন্ট","https://ava.me","অটোমেশন ও এজেন্ট",0],["Bland AI","AI অটোমেশন ও এজেন্ট","https://bland.ai","অটোমেশন ও এজেন্ট",0],["Bria AI","AI অটোমেশন ও এজেন্ট","https://bria.ai","অটোমেশন ও এজেন্ট",0],["Builder.io","AI অটোমেশন ও এজেন্ট","https://builder.io","অটোমেশন ও এজেন্ট",0],["C3 AI","AI অটোমেশন ও এজেন্ট","https://c3.ai","অটোমেশন ও এজেন্ট",0],["Capacity","AI অটোমেশন ও এজেন্ট","https://capacity.com","অটোমেশন ও এজেন্ট",0],["Captions AI","AI অটোমেশন ও এজেন্ট","https://captions.ai","অটোমেশন ও এজেন্ট",0],["Clarifai","AI অটোমেশন ও এজেন্ট","https://clarifai.com","অটোমেশন ও এজেন্ট",0],["Clearview AI","AI অটোমেশন ও এজেন্ট","https://clearview.ai","অটোমেশন ও এজেন্ট",0],["Cogito","AI অটোমেশন ও এজেন্ট","https://cogitocorp.com","অটোমেশন ও এজেন্ট",0],["Comet ML","AI অটোমেশন ও এজেন্ট","https://comet.com","অটোমেশন ও এজেন্ট",0],["CoreWeave","AI অটোমেশন ও এজেন্ট","https://coreweave.com","অটোমেশন ও এজেন্ট",0],["Corti","AI অটোমেশন ও এজেন্ট","https://corti.ai","অটোমেশন ও এজেন্ট",0],["Cresta","AI অটোমেশন ও এজেন্ট","https://cresta.com","অটোমেশন ও এজেন্ট",0],["DataRobot","AI অটোমেশন ও এজেন্ট","https://datarobot.com","অটোমেশন ও এজেন্ট",0],["Deepgram","AI অটোমেশন ও এজেন্ট","https://deepgram.com","অটোমেশন ও এজেন্ট",0],["Dialpad","AI অটোমেশন ও এজেন্ট","https://dialpad.com","অটোমেশন ও এজেন্ট",0],["Diffbot","AI অটোমেশন ও এজেন্ট","https://diffbot.com","অটোমেশন ও এজেন্ট",0],["Domino Data Lab","AI অটোমেশন ও এজেন্ট","https://dominodatalab.com","অটোমেশন ও এজেন্ট",0],["DoNotPay","AI অটোমেশন ও এজেন্ট","https://donotpay.com","অটোমেশন ও এজেন্ট",0],["ELSA Speak","AI অটোমেশন ও এজেন্ট","https://elsaspeak.com","অটোমেশন ও এজেন্ট",0],["Emergence AI","AI অটোমেশন ও এজেন্ট","https://emergence.ai","অটোমেশন ও এজেন্ট",0],["Everlaw","AI অটোমেশন ও এজেন্ট","https://everlaw.com","অটোমেশন ও এজেন্ট",0],["Forethought AI","AI অটোমেশন ও এজেন্ট","https://forethought.ai","অটোমেশন ও এজেন্ট",0],["Glean","AI অটোমেশন ও এজেন্ট","https://glean.com","অটোমেশন ও এজেন্ট",0],["Gong","AI অটোমেশন ও এজেন্ট","https://gong.io","অটোমেশন ও এজেন্ট",0],["Graphcore","AI অটোমেশন ও এজেন্ট","https://graphcore.ai","অটোমেশন ও এজেন্ট",0],["Harvey AI","AI অটোমেশন ও এজেন্ট","https://harvey.ai","অটোমেশন ও এজেন্ট",0],["Hippocratic AI","AI অটোমেশন ও এজেন্ট","https://hippocraticai.com","অটোমেশন ও এজেন্ট",0],["Hive AI","AI অটোমেশন ও এজেন্ট","https://hive.ai","অটোমেশন ও এজেন্ট",0],["Hume AI","AI অটোমেশন ও এজেন্ট","https://hume.ai","অটোমেশন ও এজেন্ট",0],["HyperScience","AI অটোমেশন ও এজেন্ট","https://hyperscience.com","অটোমেশন ও এজেন্ট",0],["IBM Watson","AI অটোমেশন ও এজেন্ট","https://ibm.com","অটোমেশন ও এজেন্ট",0],["Icertis","AI অটোমেশন ও এজেন্ট","https://icertis.com","অটোমেশন ও এজেন্ট",0],["Immuta","AI অটোমেশন ও এজেন্ট","https://immuta.com","অটোমেশন ও এজেন্ট",0],["Indico","AI অটোমেশন ও এজেন্ট","https://indico.io","অটোমেশন ও এজেন্ট",0],["Inflection AI","AI অটোমেশন ও এজেন্ট","https://inflection.ai","অটোমেশন ও এজেন্ট",0],["Innovaccer","AI অটোমেশন ও এজেন্ট","https://innovaccer.com","অটোমেশন ও এজেন্ট",0],["Instabase","AI অটোমেশন ও এজেন্ট","https://instabase.com","অটোমেশন ও এজেন্ট",0],["Intuit AI","AI অটোমেশন ও এজেন্ট","https://intuit.com","অটোমেশন ও এজেন্ট",0],["Jina AI","AI অটোমেশন ও এজেন্ট","https://jina.ai","অটোমেশন ও এজেন্ট",0],["Kensho","AI অটোমেশন ও এজেন্ট","https://kensho.com","অটোমেশন ও এজেন্ট",0],["Kira Systems","AI অটোমেশন ও এজেন্ট","https://kirasystems.com","অটোমেশন ও এজেন্ট",0],["Kore.ai","AI অটোমেশন ও এজেন্ট","https://kore.ai","অটোমেশন ও এজেন্ট",0],["Labelbox","AI অটোমেশন ও এজেন্ট","https://labelbox.com","অটোমেশন ও এজেন্ট",0],["LangChain","AI অটোমেশন ও এজেন্ট","https://langchain.com","অটোমেশন ও এজেন্ট",0],["Leap AI","AI অটোমেশন ও এজেন্ট","https://leap.ai","অটোমেশন ও এজেন্ট",0],["LegalZoom AI","AI অটোমেশন ও এজেন্ট","https://legalzoom.com","অটোমেশন ও এজেন্ট",0],["Lilt","AI অটোমেশন ও এজেন্ট","https://lilt.com","অটোমেশন ও এজেন্ট",0],["LivePerson","AI অটোমেশন ও এজেন্ট","https://liveperson.com","অটোমেশন ও এজেন্ট",0],["Llama AI","AI অটোমেশন ও এজেন্ট","https://llama.com","অটোমেশন ও এজেন্ট",0],["Magic AI","AI অটোমেশন ও এজেন্ট","https://magic.dev","অটোমেশন ও এজেন্ট",0],["Mapbox","AI অটোমেশন ও এজেন্ট","https://mapbox.com","অটোমেশন ও এজেন্ট",0],["Matterport","AI অটোমেশন ও এজেন্ট","https://matterport.com","অটোমেশন ও এজেন্ট",0],["Mistral AI","AI অটোমেশন ও এজেন্ট","https://mistral.ai","অটোমেশন ও এজেন্ট",0],["Moveworks","AI অটোমেশন ও এজেন্ট","https://moveworks.com","অটোমেশন ও এজেন্ট",0],["Mutiny","AI অটোমেশন ও এজেন্ট","https://mutinyhq.com","অটোমেশন ও এজেন্ট",0],["Nanonets","AI অটোমেশন ও এজেন্ট","https://nanonets.com","অটোমেশন ও এজেন্ট",0],["Nauto","AI অটোমেশন ও এজেন্ট","https://nauto.com","অটোমেশন ও এজেন্ট",0],["Nightfall AI","AI অটোমেশন ও এজেন্ট","https://nightfall.ai","অটোমেশন ও এজেন্ট",0],["Nuance","AI অটোমেশন ও এজেন্ট","https://nuance.com","অটোমেশন ও এজেন্ট",0],["NVIDIA AI","AI অটোমেশন ও এজেন্ট","https://nvidia.com","অটোমেশন ও এজেন্ট",0],["Observe","AI অটোমেশন ও এজেন্ট","https://observeinc.com","অটোমেশন ও এজেন্ট",0],["Onfido","AI অটোমেশন ও এজেন্ট","https://onfido.com","অটোমেশন ও এজেন্ট",0],["Oracle AI","AI অটোমেশন ও এজেন্ট","https://oracle.com","অটোমেশন ও এজেন্ট",0],["Owkin","AI অটোমেশন ও এজেন্ট","https://owkin.com","অটোমেশন ও এজেন্ট",0],["Palantir","AI অটোমেশন ও এজেন্ট","https://palantir.com","অটোমেশন ও এজেন্ট",0],["Papercup","AI অটোমেশন ও এজেন্ট","https://papercup.com","অটোমেশন ও এজেন্ট",0],["Paradox AI","AI অটোমেশন ও এজেন্ট","https://paradox.ai","অটোমেশন ও এজেন্ট",0],["PathAI","AI অটোমেশন ও এজেন্ট","https://pathai.com","অটোমেশন ও এজেন্ট",0],["People.ai","AI অটোমেশন ও এজেন্ট","https://people.ai","অটোমেশন ও এজেন্ট",0],["Pinecone","AI অটোমেশন ও এজেন্ট","https://pinecone.io","অটোমেশন ও এজেন্ট",0],["PolyAI","AI অটোমেশন ও এজেন্ট","https://polyai.com","অটোমেশন ও এজেন্ট",0],["Primer AI","AI অটোমেশন ও এজেন্ট","https://primer.ai","অটোমেশন ও এজেন্ট",0],["Qdrant","AI অটোমেশন ও এজেন্ট","https://qdrant.tech","অটোমেশন ও এজেন্ট",0],["Qlik","AI অটোমেশন ও এজেন্ট","https://qlik.com","অটোমেশন ও এজেন্ট",0],["Qualtrics","AI অটোমেশন ও এজেন্ট","https://qualtrics.com","অটোমেশন ও এজেন্ট",0],["RapidAPI","AI অটোমেশন ও এজেন্ট","https://rapidapi.com","অটোমেশন ও এজেন্ট",0],["Reducto","AI অটোমেশন ও এজেন্ট","https://reducto.ai","অটোমেশন ও এজেন্ট",0],["Refuel AI","AI অটোমেশন ও এজেন্ট","https://refuel.ai","অটোমেশন ও এজেন্ট",0],["Relevance AI","AI অটোমেশন ও এজেন্ট","https://relevanceai.com","অটোমেশন ও এজেন্ট",0],["Rewind AI","AI অটোমেশন ও এজেন্ট","https://rewind.ai","অটোমেশন ও এজেন্ট",0],["Robust Intelligence","AI অটোমেশন ও এজেন্ট","https://robustintelligence.com","অটোমেশন ও এজেন্ট",0],["Rockset","AI অটোমেশন ও এজেন্ট","https://rockset.com","অটোমেশন ও এজেন্ট",0],["Scale AI","AI অটোমেশন ও এজেন্ট","https://scale.com","অটোমেশন ও এজেন্ট",0],["Segment","AI অটোমেশন ও এজেন্ট","https://segment.com","অটোমেশন ও এজেন্ট",0],["SenseTime","AI অটোমেশন ও এজেন্ট","https://sensetime.com","অটোমেশন ও এজেন্ট",0],["ServiceNow AI","AI অটোমেশন ও এজেন্ট","https://servicenow.com","অটোমেশন ও এজেন্ট",0],["Shield AI","AI অটোমেশন ও এজেন্ট","https://shield.ai","অটোমেশন ও এজেন্ট",0],["Sierra AI","AI অটোমেশন ও এজেন্ট","https://sierra.ai","অটোমেশন ও এজেন্ট",0],["SigOpt","AI অটোমেশন ও এজেন্ট","https://sigopt.com","অটোমেশন ও এজেন্ট",0],["SingleStore","AI অটোমেশন ও এজেন্ট","https://singlestore.com","অটোমেশন ও এজেন্ট",0],["Skydio","AI অটোমেশন ও এজেন্ট","https://skydio.com","অটোমেশন ও এজেন্ট",0],["Smartling","AI অটোমেশন ও এজেন্ট","https://smartling.com","অটোমেশন ও এজেন্ট",0],["Snorkel AI","AI অটোমেশন ও এজেন্ট","https://snorkel.ai","অটোমেশন ও এজেন্ট",0],["Snowflake","AI অটোমেশন ও এজেন্ট","https://snowflake.com","অটোমেশন ও এজেন্ট",0],["Socure","AI অটোমেশন ও এজেন্ট","https://socure.com","অটোমেশন ও এজেন্ট",0],["SoundHound","AI অটোমেশন ও এজেন্ট","https://soundhound.com","অটোমেশন ও এজেন্ট",0],["Splunk","AI অটোমেশন ও এজেন্ট","https://splunk.com","অটোমেশন ও এজেন্ট",0],["Sprinklr","AI অটোমেশন ও এজেন্ট","https://sprinklr.com","অটোমেশন ও এজেন্ট",0],["Statsig","AI অটোমেশন ও এজেন্ট","https://statsig.com","অটোমেশন ও এজেন্ট",0],["Suki AI","AI অটোমেশন ও এজেন্ট","https://suki.ai","অটোমেশন ও এজেন্ট",0],["Sumo Logic","AI অটোমেশন ও এজেন্ট","https://sumologic.com","অটোমেশন ও এজেন্ট",0],["Surge AI","AI অটোমেশন ও এজেন্ট","https://surgehq.ai","অটোমেশন ও এজেন্ট",0],["Tecton","AI অটোমেশন ও এজেন্ট","https://tecton.ai","অটোমেশন ও এজেন্ট",0],["Tempus","AI অটোমেশন ও এজেন্ট","https://tempus.com","অটোমেশন ও এজেন্ট",0],["TensorFlow","AI অটোমেশন ও এজেন্ট","https://tensorflow.org","অটোমেশন ও এজেন্ট",0],["Textio","AI অটোমেশন ও এজেন্ট","https://textio.com","অটোমেশন ও এজেন্ট",0],["ThoughtSpot","AI অটোমেশন ও এজেন্ট","https://thoughtspot.com","অটোমেশন ও এজেন্ট",0],["Tractable","AI অটোমেশন ও এজেন্ট","https://tractable.ai","অটোমেশন ও এজেন্ট",0],["Tray.io","AI অটোমেশন ও এজেন্ট","https://tray.io","অটোমেশন ও এজেন্ট",0],["Truera","AI অটোমেশন ও এজেন্ট","https://truera.com","অটোমেশন ও এজেন্ট",0],["Turing AI","AI অটোমেশন ও এজেন্ট","https://turing.com","অটোমেশন ও এজেন্ট",0],["UiPath","AI অটোমেশন ও এজেন্ট","https://uipath.com","অটোমেশন ও এজেন্ট",0],["Unbabel","AI অটোমেশন ও এজেন্ট","https://unbabel.com","অটোমেশন ও এজেন্ট",0],["Uniphore","AI অটোমেশন ও এজেন্ট","https://uniphore.com","অটোমেশন ও এজেন্ট",0],["Unit21","AI অটোমেশন ও এজেন্ট","https://unit21.ai","অটোমেশন ও এজেন্ট",0],["Unstructured","AI অটোমেশন ও এজেন্ট","https://unstructured.io","অটোমেশন ও এজেন্ট",0],["Upstart","AI অটোমেশন ও এজেন্ট","https://upstart.com","অটোমেশন ও এজেন্ট",0],["V7 Labs","AI অটোমেশন ও এজেন্ট","https://v7labs.com","অটোমেশন ও এজেন্ট",0],["Vanta","AI অটোমেশন ও এজেন্ট","https://vanta.com","অটোমেশন ও এজেন্ট",0],["Vercel AI","AI অটোমেশন ও এজেন্ট","https://vercel.com","অটোমেশন ও এজেন্ট",0],["Verkada","AI অটোমেশন ও এজেন্ট","https://verkada.com","অটোমেশন ও এজেন্ট",0],["Veritone","AI অটোমেশন ও এজেন্ট","https://veritone.com","অটোমেশন ও এজেন্ট",0],["Viz.ai","AI অটোমেশন ও এজেন্ট","https://viz.ai","অটোমেশন ও এজেন্ট",0],["Voiceflow","AI অটোমেশন ও এজেন্ট","https://voiceflow.com","অটোমেশন ও এজেন্ট",0],["Weights & Biases","AI অটোমেশন ও এজেন্ট","https://wandb.ai","অটোমেশন ও এজেন্ট",0],["Waymo","AI অটোমেশন ও এজেন্ট","https://waymo.com","অটোমেশন ও এজেন্ট",0],["Weaviate","AI অটোমেশন ও এজেন্ট","https://weaviate.io","অটোমেশন ও এজেন্ট",0],["Whatfix","AI অটোমেশন ও এজেন্ট","https://whatfix.com","অটোমেশন ও এজেন্ট",0],["Workday AI","AI অটোমেশন ও এজেন্ট","https://workday.com","অটোমেশন ও এজেন্ট",0],["xAI","AI অটোমেশন ও এজেন্ট","https://x.ai","অটোমেশন ও এজেন্ট",0],["Yext","AI অটোমেশন ও এজেন্ট","https://yext.com","অটোমেশন ও এজেন্ট",0],["Zoho AI","AI অটোমেশন ও এজেন্ট","https://zoho.com","অটোমেশন ও এজেন্ট",0],["Zoom AI","AI অটোমেশন ও এজেন্ট","https://zoom.us","অটোমেশন ও এজেন্ট",0],["Ada Health","AI স্বাস্থ্য ও চিকিৎসা","https://ada.com","স্বাস্থ্য",0],["Babylon Health","AI স্বাস্থ্য ও চিকিৎসা","https://babylonhealth.com","স্বাস্থ্য",0],["K Health","AI স্বাস্থ্য ও চিকিৎসা","https://khealth.com","স্বাস্থ্য",0],["Buoy Health","AI স্বাস্থ্য ও চিকিৎসা","https://buoyhealth.com","স্বাস্থ্য",0],["Symptomate","AI স্বাস্থ্য ও চিকিৎসা","https://symptomate.com","স্বাস্থ্য",0],["Healthily","AI স্বাস্থ্য ও চিকিৎসা","https://livehealthily.com","স্বাস্থ্য",0],["Infermedica","AI স্বাস্থ্য ও চিকিৎসা","https://infermedica.com","স্বাস্থ্য",0],["Isabel Healthcare","AI স্বাস্থ্য ও চিকিৎসা","https://isabelhealthcare.com","স্বাস্থ্য",0],["VisualDx","AI স্বাস্থ্য ও চিকিৎসা","https://visualdx.com","স্বাস্থ্য",0],["Docus AI","AI স্বাস্থ্য ও চিকিৎসা","https://docus.ai","স্বাস্থ্য",0],["Sensely","AI স্বাস্থ্য ও চিকিৎসা","https://sensely.com","স্বাস্থ্য",0],["Woebot","AI স্বাস্থ্য ও চিকিৎসা","https://woebothealth.com","স্বাস্থ্য",0],["Wysa","AI স্বাস্থ্য ও চিকিৎসা","https://wysa.com","স্বাস্থ্য",0],["Youper","AI স্বাস্থ্য ও চিকিৎসা","https://youper.ai","স্বাস্থ্য",0],["Replika","AI স্বাস্থ্য ও চিকিৎসা","https://replika.com","স্বাস্থ্য",0],["Chai AI","AI স্বাস্থ্য ও চিকিৎসা","https://chai-research.com","স্বাস্থ্য",0],["Kindroid","AI স্বাস্থ্য ও চিকিৎসা","https://kindroid.ai","স্বাস্থ্য",0],["Nomi AI","AI স্বাস্থ্য ও চিকিৎসা","https://nomi.ai","স্বাস্থ্য",0],["Headspace","AI স্বাস্থ্য ও চিকিৎসা","https://headspace.com","স্বাস্থ্য",0],["Calm","AI স্বাস্থ্য ও চিকিৎসা","https://calm.com","স্বাস্থ্য",0],["Teladoc","AI স্বাস্থ্য ও চিকিৎসা","https://teladoc.com","স্বাস্থ্য",0],["Amwell","AI স্বাস্থ্য ও চিকিৎসা","https://amwell.com","স্বাস্থ্য",0],["MDLive","AI স্বাস্থ্য ও চিকিৎসা","https://mdlive.com","স্বাস্থ্য",0],["Doctor On Demand","AI স্বাস্থ্য ও চিকিৎসা","https://doctorondemand.com","স্বাস্থ্য",0],["PlushCare","AI স্বাস্থ্য ও চিকিৎসা","https://plushcare.com","স্বাস্থ্য",0],["Sesame Care","AI স্বাস্থ্য ও চিকিৎসা","https://sesamecare.com","স্বাস্থ্য",0],["Carbon Health","AI স্বাস্থ্য ও চিকিৎসা","https://carbonhealth.com","স্বাস্থ্য",0],["One Medical","AI স্বাস্থ্য ও চিকিৎসা","https://onemedical.com","স্বাস্থ্য",0],["Forward Health","AI স্বাস্থ্য ও চিকিৎসা","https://goforward.com","স্বাস্থ্য",0],["Hims","AI স্বাস্থ্য ও চিকিৎসা","https://hims.com","স্বাস্থ্য",0],["Hers","AI স্বাস্থ্য ও চিকিৎসা","https://forhers.com","স্বাস্থ্য",0],["Ro Health","AI স্বাস্থ্য ও চিকিৎসা","https://ro.co","স্বাস্থ্য",0],["Keeps","AI স্বাস্থ্য ও চিকিৎসা","https://keeps.com","স্বাস্থ্য",0],["Curology","AI স্বাস্থ্য ও চিকিৎসা","https://curology.com","স্বাস্থ্য",0],["Nurx","AI স্বাস্থ্য ও চিকিৎসা","https://nurx.com","স্বাস্থ্য",0],["Lemonaid Health","AI স্বাস্থ্য ও চিকিৎসা","https://lemonaidhealth.com","স্বাস্থ্য",0],["KRY","AI স্বাস্থ্য ও চিকিৎসা","https://kry.health","স্বাস্থ্য",0],["Livi","AI স্বাস্থ্য ও চিকিৎসা","https://livi.co.uk","স্বাস্থ্য",0],["Push Doctor","AI স্বাস্থ্য ও চিকিৎসা","https://pushdoctor.co.uk","স্বাস্থ্য",0],["HealthTap","AI স্বাস্থ্য ও চিকিৎসা","https://healthtap.com","স্বাস্থ্য",0],["Zocdoc","AI স্বাস্থ্য ও চিকিৎসা","https://zocdoc.com","স্বাস্থ্য",0],["Practo","AI স্বাস্থ্য ও চিকিৎসা","https://practo.com","স্বাস্থ্য",0],["Mfine","AI স্বাস্থ্য ও চিকিৎসা","https://mfine.co","স্বাস্থ্য",0],["DocsApp","AI স্বাস্থ্য ও চিকিৎসা","https://docsapp.in","স্বাস্থ্য",0],["Lybrate","AI স্বাস্থ্য ও চিকিৎসা","https://lybrate.com","স্বাস্থ্য",0],["1mg","AI স্বাস্থ্য ও চিকিৎসা","https://1mg.com","স্বাস্থ্য",0],["PharmEasy","AI স্বাস্থ্য ও চিকিৎসা","https://pharmeasy.in","স্বাস্থ্য",0],["Netmeds","AI স্বাস্থ্য ও চিকিৎসা","https://netmeds.com","স্বাস্থ্য",0],["Apollo 24","AI স্বাস্থ্য ও চিকিৎসা","https://apollo247.com","স্বাস্থ্য",0],["AlphaSense","AI ফাইন্যান্স ও ব্যাংকিং","https://alphasense.com","ফাইন্যান্স",0],["Dataminr","AI ফাইন্যান্স ও ব্যাংকিং","https://dataminr.com","ফাইন্যান্স",0],["Feedzai","AI ফাইন্যান্স ও ব্যাংকিং","https://feedzai.com","ফাইন্যান্স",0],["Featurespace","AI ফাইন্যান্স ও ব্যাংকিং","https://featurespace.com","ফাইন্যান্স",0],["Darktrace","AI ফাইন্যান্স ও ব্যাংকিং","https://darktrace.com","ফাইন্যান্স",0],["Vectra AI","AI ফাইন্যান্স ও ব্যাংকিং","https://vectra.ai","ফাইন্যান্স",0],["CrowdStrike","AI ফাইন্যান্স ও ব্যাংকিং","https://crowdstrike.com","ফাইন্যান্স",0],["SentinelOne","AI ফাইন্যান্স ও ব্যাংকিং","https://sentinelone.com","ফাইন্যান্স",0],["Palo Alto Networks","AI ফাইন্যান্স ও ব্যাংকিং","https://paloaltonetworks.com","ফাইন্যান্স",0],["Fortinet","AI ফাইন্যান্স ও ব্যাংকিং","https://fortinet.com","ফাইন্যান্স",0],["Check Point","AI ফাইন্যান্স ও ব্যাংকিং","https://checkpoint.com","ফাইন্যান্স",0],["Zscaler","AI ফাইন্যান্স ও ব্যাংকিং","https://zscaler.com","ফাইন্যান্স",0],["Okta","AI ফাইন্যান্স ও ব্যাংকিং","https://okta.com","ফাইন্যান্স",0],["Auth0","AI ফাইন্যান্স ও ব্যাংকিং","https://auth0.com","ফাইন্যান্স",0],["1Password","AI ফাইন্যান্স ও ব্যাংকিং","https://1password.com","ফাইন্যান্স",0],["LastPass","AI ফাইন্যান্স ও ব্যাংকিং","https://lastpass.com","ফাইন্যান্স",0],["Dashlane","AI ফাইন্যান্স ও ব্যাংকিং","https://dashlane.com","ফাইন্যান্স",0],["Bitwarden","AI ফাইন্যান্স ও ব্যাংকিং","https://bitwarden.com","ফাইন্যান্স",0],["NordPass","AI ফাইন্যান্স ও ব্যাংকিং","https://nordpass.com","ফাইন্যান্স",0],["Keeper Security","AI ফাইন্যান্স ও ব্যাংকিং","https://keeper.io","ফাইন্যান্স",0],["RoboForm","AI ফাইন্যান্স ও ব্যাংকিং","https://roboform.com","ফাইন্যান্স",0],["Enpass","AI ফাইন্যান্স ও ব্যাংকিং","https://enpass.io","ফাইন্যান্স",0],["Klarna","AI ফাইন্যান্স ও ব্যাংকিং","https://klarna.com","ফাইন্যান্স",0],["Affirm","AI ফাইন্যান্স ও ব্যাংকিং","https://affirm.com","ফাইন্যান্স",0],["Afterpay","AI ফাইন্যান্স ও ব্যাংকিং","https://afterpay.com","ফাইন্যান্স",0],["PayPal","AI ফাইন্যান্স ও ব্যাংকিং","https://paypal.com","ফাইন্যান্স",0],["Stripe","AI ফাইন্যান্স ও ব্যাংকিং","https://stripe.com","ফাইন্যান্স",0],["Square","AI ফাইন্যান্স ও ব্যাংকিং","https://squareup.com","ফাইন্যান্স",0],["Adyen","AI ফাইন্যান্স ও ব্যাংকিং","https://adyen.com","ফাইন্যান্স",0],["Checkout.com","AI ফাইন্যান্স ও ব্যাংকিং","https://checkout.com","ফাইন্যান্স",0],["Wise","AI ফাইন্যান্স ও ব্যাংকিং","https://wise.com","ফাইন্যান্স",0],["Revolut","AI ফাইন্যান্স ও ব্যাংকিং","https://revolut.com","ফাইন্যান্স",0],["N26","AI ফাইন্যান্স ও ব্যাংকিং","https://n26.com","ফাইন্যান্স",0],["Chime","AI ফাইন্যান্স ও ব্যাংকিং","https://chime.com","ফাইন্যান্স",0],["SoFi","AI ফাইন্যান্স ও ব্যাংকিং","https://sofi.com","ফাইন্যান্স",0],["Robinhood","AI ফাইন্যান্স ও ব্যাংকিং","https://robinhood.com","ফাইন্যান্স",0],["Coinbase","AI ফাইন্যান্স ও ব্যাংকিং","https://coinbase.com","ফাইন্যান্স",0],["Binance","AI ফাইন্যান্স ও ব্যাংকিং","https://binance.com","ফাইন্যান্স",0],["Kraken","AI ফাইন্যান্স ও ব্যাংকিং","https://kraken.com","ফাইন্যান্স",0],["Gemini Exchange","AI ফাইন্যান্স ও ব্যাংকিং","https://gemini.com","ফাইন্যান্স",0],["eToro","AI ফাইন্যান্স ও ব্যাংকিং","https://etoro.com","ফাইন্যান্স",0],["TradingView","AI ফাইন্যান্স ও ব্যাংকিং","https://tradingview.com","ফাইন্যান্স",0],["Yahoo Finance","AI ফাইন্যান্স ও ব্যাংকিং","https://finance.yahoo.com","ফাইন্যান্স",0],["Google Finance","AI ফাইন্যান্স ও ব্যাংকিং","https://google.com/finance","ফাইন্যান্স",0],["Bloomberg","AI ফাইন্যান্স ও ব্যাংকিং","https://bloomberg.com","ফাইন্যান্স",0],["Reuters","AI ফাইন্যান্স ও ব্যাংকিং","https://reuters.com","ফাইন্যান্স",0],["MarketWatch","AI ফাইন্যান্স ও ব্যাংকিং","https://marketwatch.com","ফাইন্যান্স",0],["Investing.com","AI ফাইন্যান্স ও ব্যাংকিং","https://investing.com","ফাইন্যান্স",0],["Casetext","AI আইন ও চুক্তি","https://casetext.com","আইন",0],["LexisNexis","AI আইন ও চুক্তি","https://lexisnexis.com","আইন",0],["Fastcase","AI আইন ও চুক্তি","https://fastcase.com","আইন",0],["CaseMine","AI আইন ও চুক্তি","https://casemine.com","আইন",0],["Luminance","AI আইন ও চুক্তি","https://luminance.com","আইন",0],["ContractPodAi","AI আইন ও চুক্তি","https://contractpodai.com","আইন",0],["Ironclad","AI আইন ও চুক্তি","https://ironcladapp.com","আইন",0],["DocuSign","AI আইন ও চুক্তি","https://docusign.com","আইন",0],["PandaDoc","AI আইন ও চুক্তি","https://pandadoc.com","আইন",0],["Proposify","AI আইন ও চুক্তি","https://proposify.com","আইন",0],["Qwilr","AI আইন ও চুক্তি","https://qwilr.com","আইন",0],["Better Proposals","AI আইন ও চুক্তি","https://betterproposals.io","আইন",0],["Nusii","AI আইন ও চুক্তি","https://nusii.com","আইন",0],["Bidsketch","AI আইন ও চুক্তি","https://bidsketch.com","আইন",0],["HelloSign","AI আইন ও চুক্তি","https://hellosign.com","আইন",0],["SignNow","AI আইন ও চুক্তি","https://signnow.com","আইন",0],["Signable","AI আইন ও চুক্তি","https://signable.co.uk","আইন",0],["SignRequest","AI আইন ও চুক্তি","https://signrequest.com","আইন",0],["eSign Genie","AI আইন ও চুক্তি","https://esigngenie.com","আইন",0],["Adobe Sign","AI আইন ও চুক্তি","https://adobe.com","আইন",0],["RightSignature","AI আইন ও চুক্তি","https://rightsignature.com","আইন",0],["Docsketch","AI আইন ও চুক্তি","https://docsketch.com","আইন",0],["Formstack","AI আইন ও চুক্তি","https://formstack.com","আইন",0],["Typeform","AI আইন ও চুক্তি","https://typeform.com","আইন",0],["Jotform","AI আইন ও চুক্তি","https://jotform.com","আইন",0],["SurveyMonkey","AI আইন ও চুক্তি","https://surveymonkey.com","আইন",0],["Google Forms","AI আইন ও চুক্তি","https://forms.google.com","আইন",0],["Microsoft Forms","AI আইন ও চুক্তি","https://forms.office.com","আইন",0],["Wufoo","AI আইন ও চুক্তি","https://wufoo.com","আইন",0],["123FormBuilder","AI আইন ও চুক্তি","https://123formbuilder.com","আইন",0],["HireVue","AI HR, নিয়োগ ও ক্যারিয়ার","https://hirevue.com","HR ও চাকরি",0],["Pymetrics","AI HR, নিয়োগ ও ক্যারিয়ার","https://pymetrics.ai","HR ও চাকরি",0],["Eightfold AI","AI HR, নিয়োগ ও ক্যারিয়ার","https://eightfold.ai","HR ও চাকরি",0],["Beamery","AI HR, নিয়োগ ও ক্যারিয়ার","https://beamery.com","HR ও চাকরি",0],["Phenom","AI HR, নিয়োগ ও ক্যারিয়ার","https://phenom.com","HR ও চাকরি",0],["SmartRecruiters","AI HR, নিয়োগ ও ক্যারিয়ার","https://smartrecruiters.com","HR ও চাকরি",0],["Workable","AI HR, নিয়োগ ও ক্যারিয়ার","https://workable.com","HR ও চাকরি",0],["Greenhouse","AI HR, নিয়োগ ও ক্যারিয়ার","https://greenhouse.io","HR ও চাকরি",0],["Lever","AI HR, নিয়োগ ও ক্যারিয়ার","https://lever.co","HR ও চাকরি",0],["Ashby","AI HR, নিয়োগ ও ক্যারিয়ার","https://ashbyhq.com","HR ও চাকরি",0],["Breezy HR","AI HR, নিয়োগ ও ক্যারিয়ার","https://breezy.hr","HR ও চাকরি",0],["JazzHR","AI HR, নিয়োগ ও ক্যারিয়ার","https://jazzhr.com","HR ও চাকরি",0],["Recruitee","AI HR, নিয়োগ ও ক্যারিয়ার","https://recruitee.com","HR ও চাকরি",0],["Teamtailor","AI HR, নিয়োগ ও ক্যারিয়ার","https://teamtailor.com","HR ও চাকরি",0],["Personio","AI HR, নিয়োগ ও ক্যারিয়ার","https://personio.com","HR ও চাকরি",0],["BambooHR","AI HR, নিয়োগ ও ক্যারিয়ার","https://bamboohr.com","HR ও চাকরি",0],["Gusto","AI HR, নিয়োগ ও ক্যারিয়ার","https://gusto.com","HR ও চাকরি",0],["Rippling","AI HR, নিয়োগ ও ক্যারিয়ার","https://rippling.com","HR ও চাকরি",0],["Deel","AI HR, নিয়োগ ও ক্যারিয়ার","https://deel.com","HR ও চাকরি",0],["Remote.com","AI HR, নিয়োগ ও ক্যারিয়ার","https://remote.com","HR ও চাকরি",0],["Oyster HR","AI HR, নিয়োগ ও ক্যারিয়ার","https://oysterhr.com","HR ও চাকরি",0],["Papaya Global","AI HR, নিয়োগ ও ক্যারিয়ার","https://papayaglobal.com","HR ও চাকরি",0],["Multiplier","AI HR, নিয়োগ ও ক্যারিয়ার","https://usemultiplier.com","HR ও চাকরি",0],["Velocity Global","AI HR, নিয়োগ ও ক্যারিয়ার","https://velocityglobal.com","HR ও চাকরি",0],["LinkedIn Jobs","AI HR, নিয়োগ ও ক্যারিয়ার","https://linkedin.com","HR ও চাকরি",0],["Indeed","AI HR, নিয়োগ ও ক্যারিয়ার","https://indeed.com","HR ও চাকরি",0],["Glassdoor","AI HR, নিয়োগ ও ক্যারিয়ার","https://glassdoor.com","HR ও চাকরি",0],["ZipRecruiter","AI HR, নিয়োগ ও ক্যারিয়ার","https://ziprecruiter.com","HR ও চাকরি",0],["Monster Jobs","AI HR, নিয়োগ ও ক্যারিয়ার","https://monster.com","HR ও চাকরি",0],["CareerBuilder","AI HR, নিয়োগ ও ক্যারিয়ার","https://careerbuilder.com","HR ও চাকরি",0],["Dice","AI HR, নিয়োগ ও ক্যারিয়ার","https://dice.com","HR ও চাকরি",0],["Wellfound","AI HR, নিয়োগ ও ক্যারিয়ার","https://wellfound.com","HR ও চাকরি",0],["Y Combinator Jobs","AI HR, নিয়োগ ও ক্যারিয়ার","https://ycombinator.com","HR ও চাকরি",0],["Remote OK","AI HR, নিয়োগ ও ক্যারিয়ার","https://remoteok.com","HR ও চাকরি",0],["We Work Remotely","AI HR, নিয়োগ ও ক্যারিয়ার","https://weworkremotely.com","HR ও চাকরি",0],["FlexJobs","AI HR, নিয়োগ ও ক্যারিয়ার","https://flexjobs.com","HR ও চাকরি",0],["Upwork","AI HR, নিয়োগ ও ক্যারিয়ার","https://upwork.com","HR ও চাকরি",0],["Fiverr","AI HR, নিয়োগ ও ক্যারিয়ার","https://fiverr.com","HR ও চাকরি",0],["Freelancer","AI HR, নিয়োগ ও ক্যারিয়ার","https://freelancer.com","HR ও চাকরি",0],["Toptal","AI HR, নিয়োগ ও ক্যারিয়ার","https://toptal.com","HR ও চাকরি",0],["PeoplePerHour","AI HR, নিয়োগ ও ক্যারিয়ার","https://peopleperhour.com","HR ও চাকরি",0],["Guru.com","AI HR, নিয়োগ ও ক্যারিয়ার","https://guru.com","HR ও চাকরি",0],["99designs","AI HR, নিয়োগ ও ক্যারিয়ার","https://99designs.com","HR ও চাকরি",0],["DesignCrowd Jobs","AI HR, নিয়োগ ও ক্যারিয়ার","https://designcrowd.com","HR ও চাকরি",0],["Resume.io","AI HR, নিয়োগ ও ক্যারিয়ার","https://resume.io","HR ও চাকরি",0],["Kickresume","AI HR, নিয়োগ ও ক্যারিয়ার","https://kickresume.com","HR ও চাকরি",0],["Novoresume","AI HR, নিয়োগ ও ক্যারিয়ার","https://novoresume.com","HR ও চাকরি",0],["Enhancv","AI HR, নিয়োগ ও ক্যারিয়ার","https://enhancv.com","HR ও চাকরি",0],["Zety","AI HR, নিয়োগ ও ক্যারিয়ার","https://zety.com","HR ও চাকরি",0],["Resume Genius","AI HR, নিয়োগ ও ক্যারিয়ার","https://resumegenius.com","HR ও চাকরি",0],["MyPerfectResume","AI HR, নিয়োগ ও ক্যারিয়ার","https://myperfectresume.com","HR ও চাকরি",0],["LiveCareer","AI HR, নিয়োগ ও ক্যারিয়ার","https://livecareer.com","HR ও চাকরি",0],["Jobscan","AI HR, নিয়োগ ও ক্যারিয়ার","https://jobscan.co","HR ও চাকরি",0],["Teal HQ","AI HR, নিয়োগ ও ক্যারিয়ার","https://tealhq.com","HR ও চাকরি",0],["Khan Academy","AI শিক্ষা ও টিউটর","https://khanacademy.org","শিক্ষা ও টিউটর",0],["Khanmigo","AI শিক্ষা ও টিউটর","https://khanmigo.ai","শিক্ষা ও টিউটর",0],["Duolingo","AI শিক্ষা ও টিউটর","https://duolingo.com","শিক্ষা ও টিউটর",0],["Memrise","AI শিক্ষা ও টিউটর","https://memrise.com","শিক্ষা ও টিউটর",0],["Babbel","AI শিক্ষা ও টিউটর","https://babbel.com","শিক্ষা ও টিউটর",0],["Rosetta Stone","AI শিক্ষা ও টিউটর","https://rosettastone.com","শিক্ষা ও টিউটর",0],["Busuu","AI শিক্ষা ও টিউটর","https://busuu.com","শিক্ষা ও টিউটর",0],["Lingoda","AI শিক্ষা ও টিউটর","https://lingoda.com","শিক্ষা ও টিউটর",0],["italki","AI শিক্ষা ও টিউটর","https://italki.com","শিক্ষা ও টিউটর",0],["Preply","AI শিক্ষা ও টিউটর","https://preply.com","শিক্ষা ও টিউটর",0],["Cambly","AI শিক্ষা ও টিউটর","https://cambly.com","শিক্ষা ও টিউটর",0],["Chegg","AI শিক্ষা ও টিউটর","https://chegg.com","শিক্ষা ও টিউটর",0],["Course Hero","AI শিক্ষা ও টিউটর","https://coursehero.com","শিক্ষা ও টিউটর",0],["Brainly","AI শিক্ষা ও টিউটর","https://brainly.com","শিক্ষা ও টিউটর",0],["Photomath","AI শিক্ষা ও টিউটর","https://photomath.com","শিক্ষা ও টিউটর",0],["Socratic","AI শিক্ষা ও টিউটর","https://socratic.org","শিক্ষা ও টিউটর",0],["Symbolab","AI শিক্ষা ও টিউটর","https://symbolab.com","শিক্ষা ও টিউটর",0],["Mathway","AI শিক্ষা ও টিউটর","https://mathway.com","শিক্ষা ও টিউটর",0],["GeoGebra","AI শিক্ষা ও টিউটর","https://geogebra.org","শিক্ষা ও টিউটর",0],["Desmos","AI শিক্ষা ও টিউটর","https://desmos.com","শিক্ষা ও টিউটর",0],["Brilliant","AI শিক্ষা ও টিউটর","https://brilliant.org","শিক্ষা ও টিউটর",0],["Codecademy","AI শিক্ষা ও টিউটর","https://codecademy.com","শিক্ষা ও টিউটর",0],["Udemy","AI শিক্ষা ও টিউটর","https://udemy.com","শিক্ষা ও টিউটর",0],["Coursera","AI শিক্ষা ও টিউটর","https://coursera.org","শিক্ষা ও টিউটর",0],["edX","AI শিক্ষা ও টিউটর","https://edx.org","শিক্ষা ও টিউটর",0],["Skillshare","AI শিক্ষা ও টিউটর","https://skillshare.com","শিক্ষা ও টিউটর",0],["MasterClass","AI শিক্ষা ও টিউটর","https://masterclass.com","শিক্ষা ও টিউটর",0],["Pluralsight","AI শিক্ষা ও টিউটর","https://pluralsight.com","শিক্ষা ও টিউটর",0],["Udacity","AI শিক্ষা ও টিউটর","https://udacity.com","শিক্ষা ও টিউটর",0],["DataCamp","AI শিক্ষা ও টিউটর","https://datacamp.com","শিক্ষা ও টিউটর",0],["Treehouse","AI শিক্ষা ও টিউটর","https://teamtreehouse.com","শিক্ষা ও টিউটর",0],["freeCodeCamp","AI শিক্ষা ও টিউটর","https://freecodecamp.org","শিক্ষা ও টিউটর",0],["Scrimba","AI শিক্ষা ও টিউটর","https://scrimba.com","শিক্ষা ও টিউটর",0],["Frontend Masters","AI শিক্ষা ও টিউটর","https://frontendmasters.com","শিক্ষা ও টিউটর",0],["Egghead","AI শিক্ষা ও টিউটর","https://egghead.io","শিক্ষা ও টিউটর",0],["Laracasts","AI শিক্ষা ও টিউটর","https://laracasts.com","শিক্ষা ও টিউটর",0],["W3Schools","AI শিক্ষা ও টিউটর","https://w3schools.com","শিক্ষা ও টিউটর",0],["MDN Web Docs","AI শিক্ষা ও টিউটর","https://developer.mozilla.org","শিক্ষা ও টিউটর",0],["GeeksforGeeks","AI শিক্ষা ও টিউটর","https://geeksforgeeks.org","শিক্ষা ও টিউটর",0],["LeetCode","AI শিক্ষা ও টিউটর","https://leetcode.com","শিক্ষা ও টিউটর",0],["HackerRank","AI শিক্ষা ও টিউটর","https://hackerrank.com","শিক্ষা ও টিউটর",0],["Codeforces","AI শিক্ষা ও টিউটর","https://codeforces.com","শিক্ষা ও টিউটর",0],["CodeChef","AI শিক্ষা ও টিউটর","https://codechef.com","শিক্ষা ও টিউটর",0],["AtCoder","AI শিক্ষা ও টিউটর","https://atcoder.jp","শিক্ষা ও টিউটর",0],["Topcoder","AI শিক্ষা ও টিউটর","https://topcoder.com","শিক্ষা ও টিউটর",0],["Kaggle","AI শিক্ষা ও টিউটর","https://kaggle.com","শিক্ষা ও টিউটর",0],["Dataquest","AI শিক্ষা ও টিউটর","https://dataquest.io","শিক্ষা ও টিউটর",0],["365 Data Science","AI শিক্ষা ও টিউটর","https://365datascience.com","শিক্ষা ও টিউটর",0],["Analyst Builder","AI শিক্ষা ও টিউটর","https://analystbuilder.com","শিক্ষা ও টিউটর",0],["Akkio","AI ডেটা ও অ্যানালিটিক্স","https://akkio.com","ডেটা ও অ্যানালিটিক্স",0],["Obviously AI","AI ডেটা ও অ্যানালিটিক্স","https://obviously.ai","ডেটা ও অ্যানালিটিক্স",0],["MonkeyLearn","AI ডেটা ও অ্যানালিটিক্স","https://monkeylearn.com","ডেটা ও অ্যানালিটিক্স",0],["Lexalytics","AI ডেটা ও অ্যানালিটিক্স","https://lexalytics.com","ডেটা ও অ্যানালিটিক্স",0],["MeaningCloud","AI ডেটা ও অ্যানালিটিক্স","https://meaningcloud.com","ডেটা ও অ্যানালিটিক্স",0],["Aylien","AI ডেটা ও অ্যানালিটিক্স","https://aylien.com","ডেটা ও অ্যানালিটিক্স",0],["Rosette","AI ডেটা ও অ্যানালিটিক্স","https://rosette.com","ডেটা ও অ্যানালিটিক্স",0],["Clarabridge","AI ডেটা ও অ্যানালিটিক্স","https://clarabridge.com","ডেটা ও অ্যানালিটিক্স",0],["Meltwater","AI ডেটা ও অ্যানালিটিক্স","https://meltwater.com","ডেটা ও অ্যানালিটিক্স",0],["Cision","AI ডেটা ও অ্যানালিটিক্স","https://cision.com","ডেটা ও অ্যানালিটিক্স",0],["Muck Rack","AI ডেটা ও অ্যানালিটিক্স","https://muckrack.com","ডেটা ও অ্যানালিটিক্স",0],["Tableau","AI ডেটা ও অ্যানালিটিক্স","https://tableau.com","ডেটা ও অ্যানালিটিক্স",0],["Power BI","AI ডেটা ও অ্যানালিটিক্স","https://powerbi.microsoft.com","ডেটা ও অ্যানালিটিক্স",0],["Looker","AI ডেটা ও অ্যানালিটিক্স","https://looker.com","ডেটা ও অ্যানালিটিক্স",0],["Mode Analytics","AI ডেটা ও অ্যানালিটিক্স","https://mode.com","ডেটা ও অ্যানালিটিক্স",0],["Metabase","AI ডেটা ও অ্যানালিটিক্স","https://metabase.com","ডেটা ও অ্যানালিটিক্স",0],["Redash","AI ডেটা ও অ্যানালিটিক্স","https://redash.io","ডেটা ও অ্যানালিটিক্স",0],["Superset","AI ডেটা ও অ্যানালিটিক্স","https://superset.apache.org","ডেটা ও অ্যানালিটিক্স",0],["Grafana","AI ডেটা ও অ্যানালিটিক্স","https://grafana.com","ডেটা ও অ্যানালিটিক্স",0],["Datadog","AI ডেটা ও অ্যানালিটিক্স","https://datadoghq.com","ডেটা ও অ্যানালিটিক্স",0],["New Relic","AI ডেটা ও অ্যানালিটিক্স","https://newrelic.com","ডেটা ও অ্যানালিটিক্স",0],["Dynatrace","AI ডেটা ও অ্যানালিটিক্স","https://dynatrace.com","ডেটা ও অ্যানালিটিক্স",0],["Elastic","AI ডেটা ও অ্যানালিটিক্স","https://elastic.co","ডেটা ও অ্যানালিটিক্স",0],["Amplitude","AI ডেটা ও অ্যানালিটিক্স","https://amplitude.com","ডেটা ও অ্যানালিটিক্স",0],["Mixpanel","AI ডেটা ও অ্যানালিটিক্স","https://mixpanel.com","ডেটা ও অ্যানালিটিক্স",0],["Heap Analytics","AI ডেটা ও অ্যানালিটিক্স","https://heap.io","ডেটা ও অ্যানালিটিক্স",0],["FullStory","AI ডেটা ও অ্যানালিটিক্স","https://fullstory.com","ডেটা ও অ্যানালিটিক্স",0],["Hotjar","AI ডেটা ও অ্যানালিটিক্স","https://hotjar.com","ডেটা ও অ্যানালিটিক্স",0],["Crazy Egg","AI ডেটা ও অ্যানালিটিক্স","https://crazyegg.com","ডেটা ও অ্যানালিটিক্স",0],["Microsoft Clarity","AI ডেটা ও অ্যানালিটিক্স","https://clarity.microsoft.com","ডেটা ও অ্যানালিটিক্স",0],["Google Analytics","AI ডেটা ও অ্যানালিটিক্স","https://analytics.google.com","ডেটা ও অ্যানালিটিক্স",0],["Plausible","AI ডেটা ও অ্যানালিটিক্স","https://plausible.io","ডেটা ও অ্যানালিটিক্স",0],["Fathom Analytics","AI ডেটা ও অ্যানালিটিক্স","https://usefathom.com","ডেটা ও অ্যানালিটিক্স",0],["Matomo","AI ডেটা ও অ্যানালিটিক্স","https://matomo.org","ডেটা ও অ্যানালিটিক্স",0],["PostHog","AI ডেটা ও অ্যানালিটিক্স","https://posthog.com","ডেটা ও অ্যানালিটিক্স",0],["RudderStack","AI ডেটা ও অ্যানালিটিক্স","https://rudderstack.com","ডেটা ও অ্যানালিটিক্স",0],["mParticle","AI ডেটা ও অ্যানালিটিক্স","https://mparticle.com","ডেটা ও অ্যানালিটিক্স",0],["Tealium","AI ডেটা ও অ্যানালিটিক্স","https://tealium.com","ডেটা ও অ্যানালিটিক্স",0],["Shopify AI","AI ই-কমার্স ও বিক্রি","https://shopify.com","ই-কমার্স",0],["WooCommerce","AI ই-কমার্স ও বিক্রি","https://woocommerce.com","ই-কমার্স",0],["BigCommerce","AI ই-কমার্স ও বিক্রি","https://bigcommerce.com","ই-কমার্স",0],["Magento","AI ই-কমার্স ও বিক্রি","https://magento.com","ই-কমার্স",0],["Squarespace Commerce","AI ই-কমার্স ও বিক্রি","https://squarespace.com","ই-কমার্স",0],["Ecwid","AI ই-কমার্স ও বিক্রি","https://ecwid.com","ই-কমার্স",0],["Shift4Shop","AI ই-কমার্স ও বিক্রি","https://shift4shop.com","ই-কমার্স",0],["Volusion","AI ই-কমার্স ও বিক্রি","https://volusion.com","ই-কমার্স",0],["PrestaShop","AI ই-কমার্স ও বিক্রি","https://prestashop.com","ই-কমার্স",0],["OpenCart","AI ই-কমার্স ও বিক্রি","https://opencart.com","ই-কমার্স",0],["Salesforce Commerce","AI ই-কমার্স ও বিক্রি","https://salesforce.com","ই-কমার্স",0],["SAP Commerce","AI ই-কমার্স ও বিক্রি","https://sap.com","ই-কমার্স",0],["Klaviyo","AI ই-কমার্স ও বিক্রি","https://klaviyo.com","ই-কমার্স",0],["Mailchimp","AI ই-কমার্স ও বিক্রি","https://mailchimp.com","ই-কমার্স",0],["Constant Contact","AI ই-কমার্স ও বিক্রি","https://constantcontact.com","ই-কমার্স",0],["Campaign Monitor","AI ই-কমার্স ও বিক্রি","https://campaignmonitor.com","ই-কমার্স",0],["ActiveCampaign","AI ই-কমার্স ও বিক্রি","https://activecampaign.com","ই-কমার্স",0],["GetResponse","AI ই-কমার্স ও বিক্রি","https://getresponse.com","ই-কমার্স",0],["ConvertKit","AI ই-কমার্স ও বিক্রি","https://convertkit.com","ই-কমার্স",0],["MailerLite","AI ই-কমার্স ও বিক্রি","https://mailerlite.com","ই-কমার্স",0],["Sendinblue","AI ই-কমার্স ও বিক্রি","https://brevo.com","ই-কমার্স",0],["Omnisend","AI ই-কমার্স ও বিক্রি","https://omnisend.com","ই-কমার্স",0],["Drip","AI ই-কমার্স ও বিক্রি","https://drip.com","ই-কমার্স",0],["Privy","AI ই-কমার্স ও বিক্রি","https://privy.com","ই-কমার্স",0],["Justuno","AI ই-কমার্স ও বিক্রি","https://justuno.com","ই-কমার্স",0],["OptinMonster","AI ই-কমার্স ও বিক্রি","https://optinmonster.com","ই-কমার্স",0],["Sumo Tools","AI ই-কমার্স ও বিক্রি","https://sumo.com","ই-কমার্স",0],["Hello Bar","AI ই-কমার্স ও বিক্রি","https://hellobar.com","ই-কমার্স",0],["Sleeknote","AI ই-কমার্স ও বিক্রি","https://sleeknote.com","ই-কমার্স",0],["WisePops","AI ই-কমার্স ও বিক্রি","https://wisepops.com","ই-কমার্স",0],["Popupsmart","AI ই-কমার্স ও বিক্রি","https://popupsmart.com","ই-কমার্স",0],["Unity AI","AI গেমিং ও বিনোদন","https://unity.com","গেমিং ও বিনোদন",0],["Unreal Engine AI","AI গেমিং ও বিনোদন","https://unrealengine.com","গেমিং ও বিনোদন",0],["Godot","AI গেমিং ও বিনোদন","https://godotengine.org","গেমিং ও বিনোদন",0],["Roblox","AI গেমিং ও বিনোদন","https://roblox.com","গেমিং ও বিনোদন",0],["Minecraft","AI গেমিং ও বিনোদন","https://minecraft.net","গেমিং ও বিনোদন",0],["Fortnite","AI গেমিং ও বিনোদন","https://fortnite.com","গেমিং ও বিনোদন",0],["Steam","AI গেমিং ও বিনোদন","https://store.steampowered.com","গেমিং ও বিনোদন",0],["Epic Games","AI গেমিং ও বিনোদন","https://epicgames.com","গেমিং ও বিনোদন",0],["GOG","AI গেমিং ও বিনোদন","https://gog.com","গেমিং ও বিনোদন",0],["itch.io","AI গেমিং ও বিনোদন","https://itch.io","গেমিং ও বিনোদন",0],["Game Jolt","AI গেমিং ও বিনোদন","https://gamejolt.com","গেমিং ও বিনোদন",0],["Newgrounds","AI গেমিং ও বিনোদন","https://newgrounds.com","গেমিং ও বিনোদন",0],["Kongregate","AI গেমিং ও বিনোদন","https://kongregate.com","গেমিং ও বিনোদন",0],["Armor Games","AI গেমিং ও বিনোদন","https://armorgames.com","গেমিং ও বিনোদন",0],["CrazyGames","AI গেমিং ও বিনোদন","https://crazygames.com","গেমিং ও বিনোদন",0],["Poki","AI গেমিং ও বিনোদন","https://poki.com","গেমিং ও বিনোদন",0],["Miniclip","AI গেমিং ও বিনোদন","https://miniclip.com","গেমিং ও বিনোদন",0],["Y8 Games","AI গেমিং ও বিনোদন","https://y8.com","গেমিং ও বিনোদন",0],["Friv","AI গেমিং ও বিনোদন","https://friv.com","গেমিং ও বিনোদন",0],["Cool Math Games","AI গেমিং ও বিনোদন","https://coolmathgames.com","গেমিং ও বিনোদন",0],["ABCya","AI গেমিং ও বিনোদন","https://abcya.com","গেমিং ও বিনোদন",0],["PBS Kids","AI গেমিং ও বিনোদন","https://pbskids.org","গেমিং ও বিনোদন",0],["Nick Jr","AI গেমিং ও বিনোদন","https://nickjr.com","গেমিং ও বিনোদন",0],["Cartoon Network","AI গেমিং ও বিনোদন","https://cartoonnetwork.com","গেমিং ও বিনোদন",0],["Disney","AI গেমিং ও বিনোদন","https://disney.com","গেমিং ও বিনোদন",0],["Netflix","AI গেমিং ও বিনোদন","https://netflix.com","গেমিং ও বিনোদন",0],["Hulu","AI গেমিং ও বিনোদন","https://hulu.com","গেমিং ও বিনোদন",0],["HBO Max","AI গেমিং ও বিনোদন","https://max.com","গেমিং ও বিনোদন",0],["Amazon Prime Video","AI গেমিং ও বিনোদন","https://primevideo.com","গেমিং ও বিনোদন",0],["Apple TV+","AI গেমিং ও বিনোদন","https://tv.apple.com","গেমিং ও বিনোদন",0],["Paramount+","AI গেমিং ও বিনোদন","https://paramountplus.com","গেমিং ও বিনোদন",0],["Peacock","AI গেমিং ও বিনোদন","https://peacocktv.com","গেমিং ও বিনোদন",0],["YouTube TV","AI গেমিং ও বিনোদন","https://tv.youtube.com","গেমিং ও বিনোদন",0],["Sling TV","AI গেমিং ও বিনোদন","https://sling.com","গেমিং ও বিনোদন",0],["FuboTV","AI গেমিং ও বিনোদন","https://fubo.tv","গেমিং ও বিনোদন",0],["Planner 5D","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://planner5d.com","ঘর ও ইন্টেরিয়র",0],["Roomstyler","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://roomstyler.com","ঘর ও ইন্টেরিয়র",0],["Homestyler","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://homestyler.com","ঘর ও ইন্টেরিয়র",0],["Floorplanner","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://floorplanner.com","ঘর ও ইন্টেরিয়র",0],["SketchUp","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://sketchup.com","ঘর ও ইন্টেরিয়র",0],["Sweet Home 3D","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://sweethome3d.com","ঘর ও ইন্টেরিয়র",0],["IKEA Planner","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://ikea.com","ঘর ও ইন্টেরিয়র",0],["Houzz","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://houzz.com","ঘর ও ইন্টেরিয়র",0],["ArchDaily","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://archdaily.com","ঘর ও ইন্টেরিয়র",0],["Dezeen","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://dezeen.com","ঘর ও ইন্টেরিয়র",0],["Design Milk","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://design-milk.com","ঘর ও ইন্টেরিয়র",0],["Dwell","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://dwell.com","ঘর ও ইন্টেরিয়র",0],["Architectural Digest","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://architecturaldigest.com","ঘর ও ইন্টেরিয়র",0],["Elle Decor","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://elledecor.com","ঘর ও ইন্টেরিয়র",0],["House Beautiful","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://housebeautiful.com","ঘর ও ইন্টেরিয়র",0],["Better Homes","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://bhg.com","ঘর ও ইন্টেরিয়র",0],["The Spruce","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://thespruce.com","ঘর ও ইন্টেরিয়র",0],["Apartment Therapy","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://apartmenttherapy.com","ঘর ও ইন্টেরিয়র",0],["Wayfair","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://wayfair.com","ঘর ও ইন্টেরিয়র",0],["Overstock","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://overstock.com","ঘর ও ইন্টেরিয়র",0],["Bed Bath & Beyond","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://bedbathandbeyond.com","ঘর ও ইন্টেরিয়র",0],["West Elm","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://westelm.com","ঘর ও ইন্টেরিয়র",0],["Crate & Barrel","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://crateandbarrel.com","ঘর ও ইন্টেরিয়র",0],["Pottery Barn","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://potterybarn.com","ঘর ও ইন্টেরিয়র",0],["Restoration Hardware","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://rh.com","ঘর ও ইন্টেরিয়র",0],["CB2","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://cb2.com","ঘর ও ইন্টেরিয়র",0],["Article Furniture","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://article.com","ঘর ও ইন্টেরিয়র",0],["Burrow","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://burrow.com","ঘর ও ইন্টেরিয়র",0],["Floyd Home","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://floydhome.com","ঘর ও ইন্টেরিয়র",0],["Thuma","AI ঘর ও ইন্টেরিয়র ডিজাইন","https://thuma.co","ঘর ও ইন্টেরিয়র",0],["Intercom","AI কাস্টমার সাপোর্ট","https://intercom.com","কাস্টমার সাপোর্ট",0],["Zendesk","AI কাস্টমার সাপোর্ট","https://zendesk.com","কাস্টমার সাপোর্ট",0],["Freshdesk","AI কাস্টমার সাপোর্ট","https://freshdesk.com","কাস্টমার সাপোর্ট",0],["Drift","AI কাস্টমার সাপোর্ট","https://drift.com","কাস্টমার সাপোর্ট",0],["Crisp","AI কাস্টমার সাপোর্ট","https://crisp.chat","কাস্টমার সাপোর্ট",0],["LiveChat","AI কাস্টমার সাপোর্ট","https://livechat.com","কাস্টমার সাপোর্ট",0],["Tidio","AI কাস্টমার সাপোর্ট","https://tidio.com","কাস্টমার সাপোর্ট",0],["HubSpot Service","AI কাস্টমার সাপোর্ট","https://hubspot.com","কাস্টমার সাপোর্ট",0],["Ada","AI কাস্টমার সাপোর্ট","https://ada.cx","কাস্টমার সাপোর্ট",0],["Ultimate.ai","AI কাস্টমার সাপোর্ট","https://ultimate.ai","কাস্টমার সাপোর্ট",0],["Kustomer","AI কাস্টমার সাপোর্ট","https://kustomer.com","কাস্টমার সাপোর্ট",0],["Gorgias","AI কাস্টমার সাপোর্ট","https://gorgias.com","কাস্টমার সাপোর্ট",0],["Help Scout","AI কাস্টমার সাপোর্ট","https://helpscout.com","কাস্টমার সাপোর্ট",0],["Front","AI কাস্টমার সাপোর্ট","https://front.com","কাস্টমার সাপোর্ট",0],["Missive","AI কাস্টমার সাপোর্ট","https://missiveapp.com","কাস্টমার সাপোর্ট",0],["Superhuman","AI কাস্টমার সাপোর্ট","https://superhuman.com","কাস্টমার সাপোর্ট",0],["Shortwave","AI কাস্টমার সাপোর্ট","https://shortwave.com","কাস্টমার সাপোর্ট",0],["Spark Mail","AI কাস্টমার সাপোর্ট","https://sparkmailapp.com","কাস্টমার সাপোর্ট",0],["Newton Mail","AI কাস্টমার সাপোর্ট","https://newtonhq.com","কাস্টমার সাপোর্ট",0],["Canary Mail","AI কাস্টমার সাপোর্ট","https://canarymail.io","কাস্টমার সাপোর্ট",0],["Proton Mail","AI কাস্টমার সাপোর্ট","https://proton.me","কাস্টমার সাপোর্ট",0],["Tutanota","AI কাস্টমার সাপোর্ট","https://tuta.com","কাস্টমার সাপোর্ট",0],["Fastmail","AI কাস্টমার সাপোর্ট","https://fastmail.com","কাস্টমার সাপোর্ট",0],["Yandex Mail","AI কাস্টমার সাপোর্ট","https://mail.yandex.com","কাস্টমার সাপোর্ট",0],["GMX Mail","AI কাস্টমার সাপোর্ট","https://gmx.com","কাস্টমার সাপোর্ট",0],["Mail.com","AI কাস্টমার সাপোর্ট","https://mail.com","কাস্টমার সাপোর্ট",0],["Outlook","AI কাস্টমার সাপোর্ট","https://outlook.live.com","কাস্টমার সাপোর্ট",0],["Yahoo Mail","AI কাস্টমার সাপোর্ট","https://mail.yahoo.com","কাস্টমার সাপোর্ট",0],["AOL Mail","AI কাস্টমার সাপোর্ট","https://aol.com","কাস্টমার সাপোর্ট",0],["iCloud Mail","AI কাস্টমার সাপোর্ট","https://icloud.com","কাস্টমার সাপোর্ট",0],["HEY Email","AI কাস্টমার সাপোর্ট","https://hey.com","কাস্টমার সাপোর্ট",0],["Polymail","AI কাস্টমার সাপোর্ট","https://polymail.io","কাস্টমার সাপোর্ট",0],["Mixmax","AI কাস্টমার সাপোর্ট","https://mixmax.com","কাস্টমার সাপোর্ট",0],["Boomerang","AI কাস্টমার সাপোর্ট","https://boomerangapp.com","কাস্টমার সাপোর্ট",0],["Right Inbox","AI কাস্টমার সাপোর্ট","https://rightinbox.com","কাস্টমার সাপোর্ট",0],["Mailtrack","AI কাস্টমার সাপোর্ট","https://mailtrack.io","কাস্টমার সাপোর্ট",0],["Streak","AI কাস্টমার সাপোর্ট","https://streak.com","কাস্টমার সাপোর্ট",0],["Yesware","AI কাস্টমার সাপোর্ট","https://yesware.com","কাস্টমার সাপোর্ট",0],["Outreach","AI কাস্টমার সাপোর্ট","https://outreach.io","কাস্টমার সাপোর্ট",0],["Salesloft","AI কাস্টমার সাপোর্ট","https://salesloft.com","কাস্টমার সাপোর্ট",0],["Apollo.io","AI কাস্টমার সাপোর্ট","https://apollo.io","কাস্টমার সাপোর্ট",0],["ZoomInfo","AI কাস্টমার সাপোর্ট","https://zoominfo.com","কাস্টমার সাপোর্ট",0],["Clearbit","AI কাস্টমার সাপোর্ট","https://clearbit.com","কাস্টমার সাপোর্ট",0],["Hunter.io","AI কাস্টমার সাপোর্ট","https://hunter.io","কাস্টমার সাপোর্ট",0],["Snov.io","AI কাস্টমার সাপোর্ট","https://snov.io","কাস্টমার সাপোর্ট",0],["Lemlist","AI কাস্টমার সাপোর্ট","https://lemlist.com","কাস্টমার সাপোর্ট",0],["Instantly.ai","AI কাস্টমার সাপোর্ট","https://instantly.ai","কাস্টমার সাপোর্ট",0],["Smartlead","AI কাস্টমার সাপোর্ট","https://smartlead.ai","কাস্টমার সাপোর্ট",0],["Woodpecker","AI কাস্টমার সাপোর্ট","https://woodpecker.co","কাস্টমার সাপোর্ট",0],["Mailshake","AI কাস্টমার সাপোর্ট","https://mailshake.com","কাস্টমার সাপোর্ট",0],["Reply.io","AI কাস্টমার সাপোর্ট","https://reply.io","কাস্টমার সাপোর্ট",0],["Klenty","AI কাস্টমার সাপোর্ট","https://klenty.com","কাস্টমার সাপোর্ট",0],["Outplay","AI কাস্টমার সাপোর্ট","https://outplayhq.com","কাস্টমার সাপোর্ট",0],["Overloop","AI কাস্টমার সাপোর্ট","https://overloop.com","কাস্টমার সাপোর্ট",0],["SE Ranking","AI SEO ও মার্কেটিং","https://seranking.com","SEO ও মার্কেটিং",0],["Moz","AI SEO ও মার্কেটিং","https://moz.com","SEO ও মার্কেটিং",0],["Ubersuggest","AI SEO ও মার্কেটিং","https://neilpatel.com","SEO ও মার্কেটিং",0],["AnswerThePublic","AI SEO ও মার্কেটিং","https://answerthepublic.com","SEO ও মার্কেটিং",0],["AlsoAsked","AI SEO ও মার্কেটিং","https://alsoasked.com","SEO ও মার্কেটিং",0],["Keyword Tool","AI SEO ও মার্কেটিং","https://keywordtool.io","SEO ও মার্কেটিং",0],["Keywords Everywhere","AI SEO ও মার্কেটিং","https://keywordseverywhere.com","SEO ও মার্কেটিং",0],["SpyFu","AI SEO ও মার্কেটিং","https://spyfu.com","SEO ও মার্কেটিং",0],["Majestic","AI SEO ও মার্কেটিং","https://majestic.com","SEO ও মার্কেটিং",0],["Mangools","AI SEO ও মার্কেটিং","https://mangools.com","SEO ও মার্কেটিং",0],["Serpstat","AI SEO ও মার্কেটিং","https://serpstat.com","SEO ও মার্কেটিং",0],["Rank Math","AI SEO ও মার্কেটিং","https://rankmath.com","SEO ও মার্কেটিং",0],["Yoast SEO","AI SEO ও মার্কেটিং","https://yoast.com","SEO ও মার্কেটিং",0],["All in One SEO","AI SEO ও মার্কেটিং","https://aioseo.com","SEO ও মার্কেটিং",0],["Screaming Frog","AI SEO ও মার্কেটিং","https://screamingfrog.co.uk","SEO ও মার্কেটিং",0],["Sitebulb","AI SEO ও মার্কেটিং","https://sitebulb.com","SEO ও মার্কেটিং",0],["DeepCrawl","AI SEO ও মার্কেটিং","https://lumar.io","SEO ও মার্কেটিং",0],["Botify","AI SEO ও মার্কেটিং","https://botify.com","SEO ও মার্কেটিং",0],["Conductor","AI SEO ও মার্কেটিং","https://conductor.com","SEO ও মার্কেটিং",0],["BrightEdge","AI SEO ও মার্কেটিং","https://brightedge.com","SEO ও মার্কেটিং",0],["Searchmetrics","AI SEO ও মার্কেটিং","https://searchmetrics.com","SEO ও মার্কেটিং",0],["seoClarity","AI SEO ও মার্কেটিং","https://seoclarity.net","SEO ও মার্কেটিং",0],["WordLift","AI SEO ও মার্কেটিং","https://wordlift.io","SEO ও মার্কেটিং",0],["InLinks","AI SEO ও মার্কেটিং","https://inlinks.com","SEO ও মার্কেটিং",0],["Link Whisper","AI SEO ও মার্কেটিং","https://linkwhisper.com","SEO ও মার্কেটিং",0],["Internal Link Juicer","AI SEO ও মার্কেটিং","https://internallinkjuicer.com","SEO ও মার্কেটিং",0],["Schema Pro","AI SEO ও মার্কেটিং","https://wpschema.com","SEO ও মার্কেটিং",0],["Rank Ranger","AI SEO ও মার্কেটিং","https://rankranger.com","SEO ও মার্কেটিং",0],["AccuRanker","AI SEO ও মার্কেটিং","https://accuranker.com","SEO ও মার্কেটিং",0],["Advanced Web Ranking","AI SEO ও মার্কেটিং","https://advancedwebranking.com","SEO ও মার্কেটিং",0],["ProRankTracker","AI SEO ও মার্কেটিং","https://proranktracker.com","SEO ও মার্কেটিং",0],["Wincher","AI SEO ও মার্কেটিং","https://wincher.com","SEO ও মার্কেটিং",0],["Nightwatch","AI SEO ও মার্কেটিং","https://nightwatch.io","SEO ও মার্কেটিং",0],["SERPWatcher","AI SEO ও মার্কেটিং","https://serpwatcher.com","SEO ও মার্কেটিং",0],["Buffer","AI সোশ্যাল মিডিয়া","https://buffer.com","সোশ্যাল মিডিয়া",0],["Hootsuite","AI সোশ্যাল মিডিয়া","https://hootsuite.com","সোশ্যাল মিডিয়া",0],["Later","AI সোশ্যাল মিডিয়া","https://later.com","সোশ্যাল মিডিয়া",0],["Sprout Social","AI সোশ্যাল মিডিয়া","https://sproutsocial.com","সোশ্যাল মিডিয়া",0],["Publer","AI সোশ্যাল মিডিয়া","https://publer.io","সোশ্যাল মিডিয়া",0],["Metricool","AI সোশ্যাল মিডিয়া","https://metricool.com","সোশ্যাল মিডিয়া",0],["SocialPilot","AI সোশ্যাল মিডিয়া","https://socialpilot.co","সোশ্যাল মিডিয়া",0],["Sendible","AI সোশ্যাল মিডিয়া","https://sendible.com","সোশ্যাল মিডিয়া",0],["Agorapulse","AI সোশ্যাল মিডিয়া","https://agorapulse.com","সোশ্যাল মিডিয়া",0],["Loomly","AI সোশ্যাল মিডিয়া","https://loomly.com","সোশ্যাল মিডিয়া",0],["Planable","AI সোশ্যাল মিডিয়া","https://planable.io","সোশ্যাল মিডিয়া",0],["ContentStudio","AI সোশ্যাল মিডিয়া","https://contentstudio.io","সোশ্যাল মিডিয়া",0],["Social Champ","AI সোশ্যাল মিডিয়া","https://socialchamp.io","সোশ্যাল মিডিয়া",0],["Vista Social","AI সোশ্যাল মিডিয়া","https://vistasocial.com","সোশ্যাল মিডিয়া",0],["NapoleonCat","AI সোশ্যাল মিডিয়া","https://napoleoncat.com","সোশ্যাল মিডিয়া",0],["Mention","AI সোশ্যাল মিডিয়া","https://mention.com","সোশ্যাল মিডিয়া",0],["Talkwalker","AI সোশ্যাল মিডিয়া","https://talkwalker.com","সোশ্যাল মিডিয়া",0],["BrandMentions","AI সোশ্যাল মিডিয়া","https://brandmentions.com","সোশ্যাল মিডিয়া",0],["Awario","AI সোশ্যাল মিডিয়া","https://awario.com","সোশ্যাল মিডিয়া",0],["Keyhole","AI সোশ্যাল মিডিয়া","https://keyhole.co","সোশ্যাল মিডিয়া",0],["Hashtagify","AI সোশ্যাল মিডিয়া","https://hashtagify.me","সোশ্যাল মিডিয়া",0],["RiteTag","AI সোশ্যাল মিডিয়া","https://ritetag.com","সোশ্যাল মিডিয়া",0],["Flick","AI সোশ্যাল মিডিয়া","https://flick.social","সোশ্যাল মিডিয়া",0],["Planoly","AI সোশ্যাল মিডিয়া","https://planoly.com","সোশ্যাল মিডিয়া",0],["Tailwind","AI সোশ্যাল মিডিয়া","https://tailwindapp.com","সোশ্যাল মিডিয়া",0],["Pinterest","AI সোশ্যাল মিডিয়া","https://pinterest.com","সোশ্যাল মিডিয়া",0],["Instagram","AI সোশ্যাল মিডিয়া","https://instagram.com","সোশ্যাল মিডিয়া",0],["Facebook","AI সোশ্যাল মিডিয়া","https://facebook.com","সোশ্যাল মিডিয়া",0],["TikTok","AI সোশ্যাল মিডিয়া","https://tiktok.com","সোশ্যাল মিডিয়া",0],["YouTube","AI সোশ্যাল মিডিয়া","https://youtube.com","সোশ্যাল মিডিয়া",0],["X","AI সোশ্যাল মিডিয়া","https://twitter.com","সোশ্যাল মিডিয়া",0],["Snapchat","AI সোশ্যাল মিডিয়া","https://snapchat.com","সোশ্যাল মিডিয়া",0],["Reddit","AI সোশ্যাল মিডিয়া","https://reddit.com","সোশ্যাল মিডিয়া",0],["Discord","AI সোশ্যাল মিডিয়া","https://discord.com","সোশ্যাল মিডিয়া",0],["Telegram","AI সোশ্যাল মিডিয়া","https://telegram.org","সোশ্যাল মিডিয়া",0],["WhatsApp","AI সোশ্যাল মিডিয়া","https://whatsapp.com","সোশ্যাল মিডিয়া",0],["Signal","AI সোশ্যাল মিডিয়া","https://signal.org","সোশ্যাল মিডিয়া",0],["Messenger","AI সোশ্যাল মিডিয়া","https://messenger.com","সোশ্যাল মিডিয়া",0],["WeChat","AI সোশ্যাল মিডিয়া","https://wechat.com","সোশ্যাল মিডিয়া",0],["Viber","AI সোশ্যাল মিডিয়া","https://viber.com","সোশ্যাল মিডিয়া",0],["LINE","AI সোশ্যাল মিডিয়া","https://line.me","সোশ্যাল মিডিয়া",0],["KakaoTalk","AI সোশ্যাল মিডিয়া","https://kakaocorp.com","সোশ্যাল মিডিয়া",0],["Groq","AI চ্যাটবট ও সহকারী","https://groq.com","চ্যাট",0],["Cerebras","AI চ্যাটবট ও সহকারী","https://cerebras.ai","চ্যাট",0],["SambaNova","AI চ্যাটবট ও সহকারী","https://sambanova.ai","চ্যাট",0],["DeepInfra","AI চ্যাটবট ও সহকারী","https://deepinfra.com","চ্যাট",0],["Fireworks AI","AI চ্যাটবট ও সহকারী","https://fireworks.ai","চ্যাট",0],["Replicate","AI চ্যাটবট ও সহকারী","https://replicate.com","চ্যাট",0],["Fal.ai","AI চ্যাটবট ও সহকারী","https://fal.ai","চ্যাট",0],["Modal","AI চ্যাটবট ও সহকারী","https://modal.com","চ্যাট",0],["Baseten","AI চ্যাটবট ও সহকারী","https://baseten.co","চ্যাট",0],["Lepton AI","AI চ্যাটবট ও সহকারী","https://lepton.ai","চ্যাট",0],["Hyperbolic","AI চ্যাটবট ও সহকারী","https://hyperbolic.xyz","চ্যাট",0],["Nebius","AI চ্যাটবট ও সহকারী","https://nebius.com","চ্যাট",0],["RunPod","AI চ্যাটবট ও সহকারী","https://runpod.io","চ্যাট",0],["Vast.ai","AI চ্যাটবট ও সহকারী","https://vast.ai","চ্যাট",0],["Novita AI","AI চ্যাটবট ও সহকারী","https://novita.ai","চ্যাট",0],["Moonshot AI","AI চ্যাটবট ও সহকারী","https://moonshot.ai","চ্যাট",0],["MiniMax","AI চ্যাটবট ও সহকারী","https://minimax.io","চ্যাট",0],["ERNIE Bot","AI চ্যাটবট ও সহকারী","https://yiyan.baidu.com","চ্যাট",0],["Tongyi Qianwen","AI চ্যাটবট ও সহকারী","https://tongyi.aliyun.com","চ্যাট",0],["Doubao","AI চ্যাটবট ও সহকারী","https://doubao.com","চ্যাট",0],["Jan AI","AI চ্যাটবট ও সহকারী","https://jan.ai","চ্যাট",0],["LM Studio","AI চ্যাটবট ও সহকারী","https://lmstudio.ai","চ্যাট",0],["Ollama","AI চ্যাটবট ও সহকারী","https://ollama.com","চ্যাট",0],["GPT4All","AI চ্যাটবট ও সহকারী","https://gpt4all.io","চ্যাট",0],["Open WebUI","AI চ্যাটবট ও সহকারী","https://openwebui.com","চ্যাট",0],["LibreChat","AI চ্যাটবট ও সহকারী","https://librechat.ai","চ্যাট",0],["TypingMind","AI চ্যাটবট ও সহকারী","https://typingmind.com","চ্যাট",0],["ChatBox AI","AI চ্যাটবট ও সহকারী","https://chatboxai.app","চ্যাট",0],["Monica AI","AI চ্যাটবট ও সহকারী","https://monica.im","চ্যাট",0],["Sider AI","AI চ্যাটবট ও সহকারী","https://sider.ai","চ্যাট",0],["Merlin AI","AI চ্যাটবট ও সহকারী","https://getmerlin.in","চ্যাট",0],["Harpa AI","AI চ্যাটবট ও সহকারী","https://harpa.ai","চ্যাট",0],["MaxAI","AI চ্যাটবট ও সহকারী","https://maxai.me","চ্যাট",0],["Ora AI","AI চ্যাটবট ও সহকারী","https://ora.ai","চ্যাট",0],["Chatbase","AI চ্যাটবট ও সহকারী","https://chatbase.co","চ্যাট",0],["LobeChat","AI চ্যাটবট ও সহকারী","https://lobehub.com","চ্যাট",0],["NextChat","AI চ্যাটবট ও সহকারী","https://nextchat.club","চ্যাট",0],["Big-AGI","AI চ্যাটবট ও সহকারী","https://big-agi.com","চ্যাট",0],["H2O.ai","AI চ্যাটবট ও সহকারী","https://h2o.ai","চ্যাট",0],["Dataiku","AI চ্যাটবট ও সহকারী","https://dataiku.com","চ্যাট",0],["NovelAI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://novelai.net","লেখা",0],["AI Dungeon","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://aidungeon.com","লেখা",0],["ShortlyAI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://shortlyai.com","লেখা",0],["Writecream","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://writecream.com","লেখা",0],["ClosersCopy","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://closerscopy.com","লেখা",0],["CopyMonkey","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://copymonkey.ai","লেখা",0],["Copysmith","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://copysmith.ai","লেখা",0],["Nichesss","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://nichesss.com","লেখা",0],["Kafkai","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://kafkai.com","লেখা",0],["WordAI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://wordai.com","লেখা",0],["Spin Rewriter","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://spinrewriter.com","লেখা",0],["Chimp Rewriter","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://chimprewriter.com","লেখা",0],["Paraphraser.io","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://paraphraser.io","লেখা",0],["Prepostseo","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://prepostseo.com","লেখা",0],["SmallSEOTools","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://smallseotools.com","লেখা",0],["ProWritingAid","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://prowritingaid.com","লেখা",0],["Hemingway Editor","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://hemingwayapp.com","লেখা",0],["Ginger Software","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://gingersoftware.com","লেখা",0],["WhiteSmoke","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://whitesmoke.com","লেখা",0],["Sapling AI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://sapling.ai","লেখা",0],["Trinka AI","AI দিয়ে লেখা ও কনটেন্ট তৈরি","https://trinka.ai","লেখা",0]];
+        var DEFAULTS = RAW.map(function (r, i) { return { id: "ai-" + i, name: r[0], desc: r[1], url: r[2], category: r[3], pinned: !!r[4], color: PALETTE[i % PALETTE.length] }; });
+
+        function parseSaved(raw) {
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return null;
+          return parsed.filter(function (it) {
+            return it && typeof it.name === "string" && typeof it.url === "string";
+          }).map(function (it, i) {
+            return {
+              id: String(it.id || ("item-" + i)),
+              name: it.name,
+              desc: typeof it.desc === "string" ? it.desc : "",
+              url: normalizeUrl(it.url),
+              category: CATEGORIES.indexOf(it.category) > 0 ? it.category : "চ্যাট",
+              pinned: !!it.pinned,
+              color: typeof it.color === "string" ? it.color : PALETTE[i % PALETTE.length]
+            };
+          });
+        }
+
+        function loadItems() {
+          try {
+            var current = parseSaved(localStorage.getItem(STORAGE_KEY));
+            if (current && current.length) return current;
+            var previous = parseSaved(localStorage.getItem(OLD_STORAGE_KEY)) || parseSaved(localStorage.getItem("sob-ai-ek-jaygay-v1"));
+            var merged = DEFAULTS.map(function (d) { return { id: d.id, name: d.name, desc: d.desc, url: d.url, category: d.category, pinned: d.pinned, color: d.color }; });
+            if (previous) {
+              var byName = {};
+              merged.forEach(function (it) { byName[it.name.toLowerCase()] = it; });
+              previous.forEach(function (it) {
+                var match = byName[it.name.toLowerCase()];
+                if (match) { if (it.pinned) match.pinned = true; }
+                else merged.push(it);
+              });
+            }
+            return merged;
+          } catch (e) {
+            return DEFAULTS.slice();
+          }
+        }
+
+        var items = loadItems();
+        var activeCategory = "সব";
+        var query = "";
+        var editingId = null;
+        var deletingId = null;
+
+        var grid = document.getElementById("grid");
+        var chipsEl = document.getElementById("chips");
+        var searchEl = document.getElementById("search");
+        var toastEl = document.getElementById("toast");
+        var toastTimer = null;
+
+        function save() {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) { /* storage unavailable */ }
+        }
+
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+        }
+
+        function normalizeUrl(value) {
+          var v = String(value || "").trim();
+          if (!v) return "";
+          if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(v)) v = "https://" + v;
+          return v;
+        }
+
+        function displayDomain(url) {
+          return String(url || "").replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+        }
+
+        function letterOf(name) {
+          var t = String(name || "").trim();
+          return t ? t.charAt(0).toUpperCase() : "?";
+        }
+
+        function sortedItems() {
+          return items
+            .map(function (it, i) { return { it: it, i: i }; })
+            .sort(function (a, b) {
+              if (a.it.pinned !== b.it.pinned) return a.it.pinned ? -1 : 1;
+              return a.i - b.i;
+            })
+            .map(function (x) { return x.it; });
+        }
+
+        function visibleItems() {
+          var q = query.trim().toLowerCase();
+          return sortedItems().filter(function (it) {
+            if (activeCategory !== "সব" && it.category !== activeCategory) return false;
+            if (!q) return true;
+            var hay = (it.name + " " + it.desc + " " + it.category + " " + displayDomain(it.url) + " " + it.url).toLowerCase();
+            return hay.indexOf(q) !== -1;
+          });
+        }
+
+        function renderChips() {
+          chipsEl.innerHTML = "";
+          CATEGORIES.forEach(function (cat) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip" + (cat === activeCategory ? " active" : "");
+            b.textContent = cat;
+            b.setAttribute("aria-pressed", cat === activeCategory ? "true" : "false");
+            b.addEventListener("click", function () {
+              activeCategory = cat;
+              renderChips();
+              render();
+            });
+            chipsEl.appendChild(b);
+          });
+        }
+
+        function makeAction(label, className, handler) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "action " + className;
+          b.textContent = label;
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            handler();
+          });
+          return b;
+        }
+
+        function bnNum(n) {
+          var s = n.toLocaleString("en-IN");
+          return s.replace(/[0-9]/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; });
+        }
+        function updateCount(shown) {
+          var el = document.getElementById("subtitle");
+          if (el) el.textContent = "মোট " + bnNum(items.length) + "টি AI টুল — যে AI-তে কাজ করবেন, কার্ডে ট্যাপ করলেই আসল ওয়েবসাইট খুলবে।" + (shown !== items.length ? " এখন দেখাচ্ছে " + bnNum(shown) + "টি।" : "");
+        }
+        function render() {
+          grid.innerHTML = "";
+          var list = visibleItems();
+          updateCount(list.length);
+          if (!list.length) {
+            var empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = items.length ? "কোনো AI পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজুন।" : "এখনো কোনো AI নেই। উপরের “+ নতুন AI” বাটনে ট্যাপ করে যোগ করুন।";
+            grid.appendChild(empty);
+            return;
+          }
+          list.forEach(function (it) {
+            var card = document.createElement("article");
+            card.className = "card";
+            card.tabIndex = 0;
+            card.setAttribute("role", "link");
+            card.setAttribute("aria-label", it.name + " খুলুন");
+
+            var main = document.createElement("div");
+            main.className = "card-main";
+
+            var icon = document.createElement("div");
+            icon.className = "icon";
+            icon.style.background = it.color;
+            icon.textContent = letterOf(it.name);
+            icon.setAttribute("aria-hidden", "true");
+
+            var text = document.createElement("div");
+            text.className = "card-text";
+
+            var nameRow = document.createElement("div");
+            nameRow.className = "name-row";
+            var name = document.createElement("span");
+            name.className = "name";
+            name.textContent = it.name;
+            nameRow.appendChild(name);
+            if (it.pinned) {
+              var badge = document.createElement("span");
+              badge.className = "pinned-badge";
+              badge.textContent = "★ পিন করা";
+              nameRow.appendChild(badge);
+            }
+
+            var desc = document.createElement("div");
+            desc.className = "desc";
+            desc.textContent = it.desc;
+
+            var domain = document.createElement("a");
+            domain.className = "domain";
+            domain.href = it.url;
+            domain.target = "_blank";
+            domain.rel = "noopener noreferrer";
+            domain.textContent = displayDomain(it.url) + " ";
+            var arrow = document.createElement("span");
+            arrow.className = "arrow";
+            arrow.textContent = "↗";
+            domain.appendChild(arrow);
+            domain.addEventListener("click", function (e) { e.stopPropagation(); });
+
+            text.appendChild(nameRow);
+            if (it.desc) text.appendChild(desc);
+            text.appendChild(domain);
+            main.appendChild(icon);
+            main.appendChild(text);
+
+            var actions = document.createElement("div");
+            actions.className = "actions";
+            actions.appendChild(makeAction(it.pinned ? "★ আনপিন" : "☆ পিন", "pin-btn", function () {
+              it.pinned = !it.pinned;
+              save();
+              render();
+              showToast(it.pinned ? it.name + " পিন করা হয়েছে" : it.name + " আনপিন করা হয়েছে");
+            }));
+            actions.appendChild(makeAction("লিংক কপি", "copy-btn", function () { copyLink(it); }));
+            actions.appendChild(makeAction("সম্পাদনা", "edit-btn", function () { openForm(it); }));
+            actions.appendChild(makeAction("মুছুন", "delete-btn", function () { openDelete(it); }));
+
+            card.appendChild(main);
+            card.appendChild(actions);
+
+            function open() { window.open(it.url, "_blank", "noopener,noreferrer"); }
+            card.addEventListener("click", open);
+            card.addEventListener("keydown", function (e) {
+              if (e.key === "Enter" || e.key === " ") {
+                if (e.target === card) { e.preventDefault(); open(); }
+              }
+            });
+
+            grid.appendChild(card);
+          });
+        }
+
+        function copyLink(it) {
+          function done() { showToast("লিংক কপি হয়েছে"); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = it.url;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { showToast(it.url); }
+            document.body.removeChild(ta);
+            if (window.getSelection) window.getSelection().removeAllRanges();
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(it.url).then(done, fallback);
+          } else {
+            fallback();
+          }
+        }
+
+        /* Form */
+        var formOverlay = document.getElementById("formOverlay");
+        var formTitle = document.getElementById("formTitle");
+        var fName = document.getElementById("fName");
+        var fDesc = document.getElementById("fDesc");
+        var fLink = document.getElementById("fLink");
+        var fType = document.getElementById("fType");
+
+        function openForm(item) {
+          editingId = item ? item.id : null;
+          formTitle.textContent = item ? "সম্পাদনা করুন" : "নতুন AI যোগ করুন";
+          fName.value = item ? item.name : "";
+          fDesc.value = item ? item.desc : "";
+          fLink.value = item ? displayDomain(item.url) : "";
+          fType.value = item ? item.category : (activeCategory !== "সব" ? activeCategory : "চ্যাট");
+          formOverlay.classList.add("open");
+          setTimeout(function () { fName.focus(); }, 30);
+        }
+        function closeForm() { formOverlay.classList.remove("open"); editingId = null; }
+
+        document.getElementById("addBtn").addEventListener("click", function () { openForm(null); });
+        document.getElementById("formCancel").addEventListener("click", closeForm);
+        formOverlay.addEventListener("click", function (e) { if (e.target === formOverlay) closeForm(); });
+
+        document.getElementById("aiForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = fName.value.trim();
+          var url = normalizeUrl(fLink.value);
+          if (!name) { showToast("নাম দিন"); fName.focus(); return; }
+          if (!url || displayDomain(url).indexOf(".") === -1) { showToast("সঠিক লিংক দিন"); fLink.focus(); return; }
+          if (editingId) {
+            items.forEach(function (it) {
+              if (it.id === editingId) {
+                it.name = name;
+                it.desc = fDesc.value.trim();
+                it.url = url;
+                it.category = fType.value;
+              }
+            });
+            showToast("সংরক্ষণ হয়েছে");
+          } else {
+            items.push({
+              id: "ai-" + Date.now().toString(36),
+              name: name,
+              desc: fDesc.value.trim(),
+              url: url,
+              category: fType.value,
+              pinned: false,
+              color: PALETTE[items.length % PALETTE.length]
+            });
+            showToast(name + " যোগ হয়েছে");
+          }
+          save();
+          closeForm();
+          render();
+        });
+
+        /* Delete */
+        var deleteOverlay = document.getElementById("deleteOverlay");
+        var deleteText = document.getElementById("deleteText");
+        function openDelete(item) {
+          deletingId = item.id;
+          deleteText.textContent = "“" + item.name + "” কার্ডটা মুছে ফেলবেন? পরে চাইলে আবার যোগ করতে পারবেন।";
+          deleteOverlay.classList.add("open");
+        }
+        function closeDelete() { deleteOverlay.classList.remove("open"); deletingId = null; }
+        document.getElementById("deleteCancel").addEventListener("click", closeDelete);
+        deleteOverlay.addEventListener("click", function (e) { if (e.target === deleteOverlay) closeDelete(); });
+        document.getElementById("deleteConfirm").addEventListener("click", function () {
+          var removed = null;
+          items = items.filter(function (it) {
+            if (it.id === deletingId) { removed = it; return false; }
+            return true;
+          });
+          save();
+          closeDelete();
+          render();
+          if (removed) showToast(removed.name + " মুছে ফেলা হয়েছে");
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") { closeForm(); closeDelete(); }
+        });
+
+        searchEl.addEventListener("input", function () {
+          query = searchEl.value;
+          render();
+        });
+
+        renderChips();
+        render();
+      })();
+    </script>
+  </body>
+</html>
